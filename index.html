@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NexusAI — Unified Campus-to-Industry Intelligence & Autonomous Operations Ecosystem</title>
+  <meta name="description" content="Unified Campus-to-Industry Intelligence & Autonomous Operations Ecosystem" />
+  <meta property="og:title" content="NexusAI" />
+  <meta property="og:description" content="Unified Campus-to-Industry Intelligence & Autonomous Operations Ecosystem" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="js/tailwind-config.js"></script>
@@ -20,25 +23,27 @@
 </head>
 <body class="antialiased selection:bg-indigo-500/30 selection:text-indigo-200 min-h-screen flex flex-col">
 
+  <a href="#main-workspace" class="sr-skip-link">Skip to main content</a>
+
   <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+  <div id="toast-container" aria-live="polite" aria-atomic="true" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
 
   <!-- ======================================================================= -->
   <!-- FLOATING JUDGE DEMO MODE SPOTLIGHT & 3-MINUTE TELEPROMPTER DRAWER       -->
   <!-- ======================================================================= -->
-  <div id="judge-demo-drawer" class="hidden fixed bottom-5 left-5 z-50 w-[92vw] max-w-md bg-obsidian-900/95 backdrop-blur-2xl border-2 border-amber-500/60 rounded-3xl p-5 shadow-2xl no-print">
+  <aside id="judge-demo-drawer" role="dialog" aria-modal="false" aria-labelledby="judge-drawer-title" class="hidden fixed bottom-5 left-5 z-50 w-[92vw] max-w-md bg-obsidian-900/95 backdrop-blur-2xl border-2 border-amber-500/60 rounded-3xl p-5 shadow-2xl no-print">
     <div class="flex items-center justify-between border-b border-slate-800 pb-3">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-rose-600 text-white flex items-center justify-center shadow-lg">
-          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <i data-lucide="sparkles" aria-hidden="true" class="w-4 h-4"></i>
         </div>
         <div>
           <span class="text-[10px] font-mono uppercase tracking-widest text-amber-400 font-bold">Stage Commander</span>
-          <h3 class="font-display font-extrabold text-sm text-white">Judge Demo Mode & Teleprompter</h3>
+          <h3 id="judge-drawer-title" class="font-display font-extrabold text-sm text-white">Judge Demo Mode & Teleprompter</h3>
         </div>
       </div>
-      <button onclick="toggleJudgeDemoDrawer()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white flex items-center justify-center transition">
-        <i data-lucide="x" class="w-4 h-4"></i>
+      <button id="btn-close-judge-drawer" type="button" aria-label="Close Judge Demo Mode drawer" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white flex items-center justify-center transition">
+        <i data-lucide="x" aria-hidden="true" class="w-4 h-4"></i>
       </button>
     </div>
 
@@ -46,16 +51,16 @@
     <div class="mt-3.5 space-y-2">
       <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold">1-Click Live Scenario Triggers</div>
       <div class="grid grid-cols-1 gap-2">
-        <button onclick="triggerPlacementSurge()" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-xs font-semibold text-indigo-200 flex items-center justify-between transition">
-          <span class="flex items-center gap-2"><i data-lucide="trending-up" class="w-4 h-4 text-indigo-400"></i> Simulate Placement Surge</span>
+        <button id="btn-demo-placement" type="button" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-xs font-semibold text-indigo-200 flex items-center justify-between transition">
+          <span class="flex items-center gap-2"><i data-lucide="trending-up" aria-hidden="true" class="w-4 h-4 text-indigo-400"></i> Simulate Placement Surge</span>
           <span class="text-[10px] font-mono bg-indigo-500/30 px-2 py-0.5 rounded">Tab 2</span>
         </button>
-        <button onclick="triggerGridPeakAlert()" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-xs font-semibold text-emerald-200 flex items-center justify-between transition">
-          <span class="flex items-center gap-2"><i data-lucide="zap" class="w-4 h-4 text-emerald-400"></i> Trigger Grid Peak Alert</span>
+        <button id="btn-demo-grid" type="button" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-xs font-semibold text-emerald-200 flex items-center justify-between transition">
+          <span class="flex items-center gap-2"><i data-lucide="zap" aria-hidden="true" class="w-4 h-4 text-emerald-400"></i> Trigger Grid Peak Alert</span>
           <span class="text-[10px] font-mono bg-emerald-500/30 px-2 py-0.5 rounded">Tab 3</span>
         </button>
-        <button onclick="triggerAlumniReferralDemo()" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/40 text-xs font-semibold text-amber-200 flex items-center justify-between transition">
-          <span class="flex items-center gap-2"><i data-lucide="user-check" class="w-4 h-4 text-amber-400"></i> Auto-Match Alumni Referral</span>
+        <button id="btn-demo-referral" type="button" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/40 text-xs font-semibold text-amber-200 flex items-center justify-between transition">
+          <span class="flex items-center gap-2"><i data-lucide="user-check" aria-hidden="true" class="w-4 h-4 text-amber-400"></i> Auto-Match Alumni Referral</span>
           <span class="text-[10px] font-mono bg-amber-500/30 px-2 py-0.5 rounded">Tab 4</span>
         </button>
       </div>
@@ -65,36 +70,36 @@
     <div class="mt-4 pt-3 border-t border-slate-800 space-y-2">
       <div class="flex items-center justify-between">
         <span class="text-[10px] font-mono uppercase tracking-wider text-amber-300 font-bold">3-Min Stage Teleprompter</span>
-        <div class="flex gap-1">
-          <button onclick="setPitchBeat(0)" id="beat-btn-0" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500 text-slate-950">0:00 Hook</button>
-          <button onclick="setPitchBeat(1)" id="beat-btn-1" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-300">1:00 Tech</button>
-          <button onclick="setPitchBeat(2)" id="beat-btn-2" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-300">2:00 ROI</button>
+        <div class="flex gap-1" role="group" aria-label="Pitch time markers">
+          <button type="button" id="beat-btn-0" aria-pressed="true" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500 text-slate-950">0:00 Hook</button>
+          <button type="button" id="beat-btn-1" aria-pressed="false" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-300">1:00 Tech</button>
+          <button type="button" id="beat-btn-2" aria-pressed="false" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-300">2:00 ROI</button>
         </div>
       </div>
-      <div id="teleprompter-text" class="p-3 rounded-xl bg-obsidian-950 border border-slate-800 text-xs text-slate-200 leading-relaxed">
+      <div id="teleprompter-text" aria-live="polite" class="p-3 rounded-xl bg-obsidian-950 border border-slate-800 text-xs text-slate-200 leading-relaxed">
         "Judges, campuses and industries operate in disconnected silos—students guess recruiter expectations while labs waste peak grid power. <strong>NexusAI</strong> unifies academic readiness, microgrid sustainability, and live industry R&D into one autonomous ecosystem."
       </div>
     </div>
-  </div>
+  </aside>
 
   <!-- ======================================================================= -->
   <!-- VERIFIABLE INDUSTRY CREDENTIAL MODAL                                    -->
   <!-- ======================================================================= -->
-  <div id="cert-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+  <div id="cert-modal" role="dialog" aria-modal="true" aria-labelledby="cert-modal-title" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
     <div class="max-w-2xl w-full bg-obsidian-900 border-2 border-amber-500/50 rounded-3xl p-6 sm:p-8 shadow-2xl relative" id="certificate-printable">
-      <button onclick="closeCertModal()" class="no-print absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white flex items-center justify-center transition">
-        <i data-lucide="x" class="w-4 h-4"></i>
+      <button id="btn-close-cert-modal" type="button" aria-label="Close certificate modal" class="no-print absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white flex items-center justify-center transition">
+        <i data-lucide="x" aria-hidden="true" class="w-4 h-4"></i>
       </button>
 
       <div class="border border-indigo-500/30 rounded-2xl p-6 bg-gradient-to-br from-obsidian-950 via-obsidian-900 to-indigo-950/50 relative overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
           <div class="flex items-center gap-3">
             <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center text-white shadow-lg">
-              <i data-lucide="atom" class="w-6 h-6"></i>
+              <i data-lucide="atom" aria-hidden="true" class="w-6 h-6"></i>
             </div>
             <div>
               <span class="text-[10px] font-mono uppercase tracking-widest text-amber-400 font-bold">NexusAI Verified Credential</span>
-              <h3 class="font-display font-extrabold text-lg text-white">Industry-Campus Co-Innovation Seal</h3>
+              <h3 id="cert-modal-title" class="font-display font-extrabold text-lg text-white">Industry-Campus Co-Innovation Seal</h3>
             </div>
           </div>
           <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
@@ -124,11 +129,11 @@
           <div class="space-y-1">
             <div class="text-slate-400">Cryptographic Verification Hash ID:</div>
             <div id="cert-hash" class="font-mono text-cyan-300 font-bold">NX-CERT-9F8A-42C1-2026</div>
-            <div class="text-slate-500">Issued: <span id="cert-date">Dec 8, 2026</span> • Pune / PCMC Innovation Corridor</div>
+            <div class="text-slate-400">Issued: <span id="cert-date">Dec 8, 2026</span> • Pune / PCMC Innovation Corridor</div>
           </div>
 
           <div class="w-16 h-16 rounded-xl bg-white p-1.5 flex items-center justify-center shadow">
-            <svg viewBox="0 0 36 36" class="w-full h-full text-obsidian-950" fill="currentColor">
+            <svg role="img" aria-label="Verification QR code for credential" viewBox="0 0 36 36" class="w-full h-full text-obsidian-950" fill="currentColor">
               <rect x="2" y="2" width="10" height="10" rx="1"/><rect x="4" y="4" width="6" height="6" fill="white"/><rect x="5" y="5" width="4" height="4"/>
               <rect x="24" y="2" width="10" height="10" rx="1"/><rect x="26" y="4" width="6" height="6" fill="white"/><rect x="27" y="5" width="4" height="4"/>
               <rect x="2" y="24" width="10" height="10" rx="1"/><rect x="4" y="26" width="6" height="6" fill="white"/><rect x="5" y="27" width="4" height="4"/>
@@ -142,11 +147,11 @@
       </div>
 
       <div class="no-print mt-5 flex flex-wrap items-center justify-end gap-3">
-        <button onclick="copyCertHash()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-2 transition">
-          <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Credential Hash
+        <button id="btn-copy-cert-hash" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-2 transition">
+          <i data-lucide="copy" aria-hidden="true" class="w-3.5 h-3.5"></i> Copy Credential Hash
         </button>
-        <button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white text-xs font-semibold shadow-lg flex items-center gap-2 transition">
-          <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print / Save PDF Certificate
+        <button id="btn-print-cert" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white text-xs font-semibold shadow-lg flex items-center gap-2 transition">
+          <i data-lucide="printer" aria-hidden="true" class="w-3.5 h-3.5"></i> Print / Save PDF Certificate
         </button>
       </div>
     </div>
@@ -160,9 +165,9 @@
     <div class="bg-gradient-to-r from-indigo-950/95 via-slate-900 to-emerald-950/80 border-b border-indigo-500/20 px-4 py-1.5 text-[11px] font-mono">
       <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-slate-300">
         <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping" aria-hidden="true"></span>
           <span class="text-emerald-400 font-bold">NEXUS-OS AUTONOMOUS</span>
-          <span class="hidden sm:inline text-slate-600">|</span>
+          <span class="hidden sm:inline text-slate-400" aria-hidden="true">|</span>
           <span id="live-ist-clock" class="text-slate-200">Tue, Dec 8, 2026 • 10:36:00 AM IST</span>
         </div>
         <div class="flex flex-wrap items-center gap-4">
@@ -178,7 +183,7 @@
       <!-- Brand -->
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-cyan-500 to-emerald-500 flex items-center justify-center text-white shadow-lg champion-badge">
-          <i data-lucide="atom" class="w-5 h-5"></i>
+          <i data-lucide="atom" aria-hidden="true" class="w-5 h-5"></i>
         </div>
         <div>
           <div class="flex items-center gap-2">
@@ -192,17 +197,17 @@
       </div>
 
       <!-- Multi-Persona Role Switcher -->
-      <div class="flex items-center bg-obsidian-900 p-1 rounded-xl border border-slate-800 shadow-inner">
-        <button onclick="setPersona('student')" id="persona-student" class="persona-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-indigo-600 text-white shadow">
-          <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+      <div role="group" aria-label="Persona View Switcher" class="flex items-center bg-obsidian-900 p-1 rounded-xl border border-slate-800 shadow-inner">
+        <button type="button" id="persona-student" aria-pressed="true" class="persona-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-indigo-600 text-white shadow">
+          <i data-lucide="graduation-cap" aria-hidden="true" class="w-3.5 h-3.5"></i>
           <span>Student View</span>
         </button>
-        <button onclick="setPersona('recruiter')" id="persona-recruiter" class="persona-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white">
-          <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
+        <button type="button" id="persona-recruiter" aria-pressed="false" class="persona-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white">
+          <i data-lucide="briefcase" aria-hidden="true" class="w-3.5 h-3.5"></i>
           <span>Industry Recruiter</span>
         </button>
-        <button onclick="setPersona('dean')" id="persona-dean" class="persona-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white">
-          <i data-lucide="landmark" class="w-3.5 h-3.5"></i>
+        <button type="button" id="persona-dean" aria-pressed="false" class="persona-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white">
+          <i data-lucide="landmark" aria-hidden="true" class="w-3.5 h-3.5"></i>
           <span>Dean / Admin</span>
         </button>
       </div>
@@ -211,29 +216,30 @@
       <div class="relative flex items-center gap-2">
         <!-- Multilingual Switcher -->
         <div class="flex items-center gap-1.5 bg-obsidian-900 border border-slate-700/80 rounded-xl px-2.5 py-1.5">
-          <i data-lucide="languages" class="w-3.5 h-3.5 text-cyan-400"></i>
-          <select id="ui-lang-select" onchange="setLanguage(this.value)" class="bg-transparent text-xs font-semibold text-slate-200 focus:outline-none cursor-pointer">
+          <i data-lucide="languages" aria-hidden="true" class="w-3.5 h-3.5 text-cyan-400"></i>
+          <label for="ui-lang-select" class="sr-only">Interface Language</label>
+          <select id="ui-lang-select" class="bg-transparent text-xs font-semibold text-slate-200 focus:outline-none cursor-pointer">
             <option value="en" class="bg-obsidian-900">English</option>
             <option value="hi" class="bg-obsidian-900">हिंदी (Hindi)</option>
             <option value="mr" class="bg-obsidian-900">मराठी (Marathi)</option>
           </select>
         </div>
 
-        <button onclick="toggleJudgeDemoDrawer()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 hover:from-amber-400 hover:to-rose-500 text-white font-display font-bold text-xs shadow-lg flex items-center gap-1.5 transition">
-          <i data-lucide="presentation" class="w-3.5 h-3.5"></i>
+        <button id="btn-toggle-judge-drawer" type="button" aria-expanded="false" aria-controls="judge-demo-drawer" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 hover:from-amber-400 hover:to-rose-500 text-white font-display font-bold text-xs shadow-lg flex items-center gap-1.5 transition">
+          <i data-lucide="presentation" aria-hidden="true" class="w-3.5 h-3.5"></i>
           <span>Judge Demo Mode</span>
         </button>
 
-        <button onclick="toggleNotifications()" class="relative p-2.5 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-slate-700/80 text-slate-300 transition">
-          <i data-lucide="bell" class="w-4 h-4"></i>
+        <button id="btn-notifications" type="button" aria-label="Open telemetry alerts" aria-expanded="false" aria-controls="notif-dropdown" class="relative p-2.5 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-slate-700/80 text-slate-300 transition">
+          <i data-lucide="bell" aria-hidden="true" class="w-4 h-4"></i>
           <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-[10px] font-bold flex items-center justify-center text-white" id="notif-badge">4</span>
         </button>
 
         <!-- Notification Dropdown -->
-        <div id="notif-dropdown" class="hidden absolute right-0 top-12 w-80 bg-obsidian-900 border border-slate-700 rounded-2xl shadow-2xl p-4 z-50 space-y-3">
+        <div id="notif-dropdown" role="region" aria-label="Autonomous Telemetry Alerts" class="hidden absolute right-0 top-12 w-80 bg-obsidian-900 border border-slate-700 rounded-2xl shadow-2xl p-4 z-50 space-y-3">
           <div class="flex items-center justify-between border-b border-slate-800 pb-2">
             <h4 class="font-display font-bold text-xs text-white uppercase tracking-wider">Autonomous Telemetry Alerts</h4>
-            <span class="text-[10px] font-mono text-cyan-400 cursor-pointer hover:underline" onclick="clearNotifications()">Mark read</span>
+            <button id="btn-clear-notifications" type="button" class="text-[10px] font-mono text-cyan-400 hover:underline">Mark read</button>
           </div>
           <div id="notif-list" class="space-y-2 max-h-64 overflow-y-auto pr-1 text-xs">
             <div class="p-2.5 rounded-xl bg-obsidian-850 border border-slate-800">
@@ -255,49 +261,49 @@
           </div>
         </div>
 
-        <button onclick="resetAppState()" title="Reset Demo State" class="p-2.5 rounded-xl bg-obsidian-850 hover:bg-rose-950/50 border border-slate-700/80 text-slate-400 hover:text-rose-300 text-xs transition">
-          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        <button id="btn-reset-state" type="button" aria-label="Reset demo state" title="Reset Demo State" class="p-2.5 rounded-xl bg-obsidian-850 hover:bg-rose-950/50 border border-slate-700/80 text-slate-300 hover:text-rose-300 text-xs transition">
+          <i data-lucide="rotate-ccw" aria-hidden="true" class="w-4 h-4"></i>
         </button>
       </div>
     </div>
 
     <!-- 5-Tab Master Navigation -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 overflow-x-auto">
-      <nav class="flex items-center gap-1.5 pb-2.5 min-w-max" role="tablist">
-        <button id="nav-tab1" role="tab" aria-selected="true" onclick="switchTab('tab1')" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-indigo-600/25 text-indigo-200 border border-indigo-500/50">
-          <i data-lucide="radar" class="w-3.5 h-3.5"></i>
+    <nav aria-label="Workspace modules" class="max-w-7xl mx-auto px-4 sm:px-6 overflow-x-auto">
+      <div class="flex items-center gap-1.5 pb-2.5 min-w-max" role="tablist" aria-label="Ecosystem tabs">
+        <button id="nav-tab1" type="button" role="tab" data-tab="tab1" aria-selected="true" aria-controls="tab1" tabindex="0" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-indigo-600/25 text-indigo-200 border border-indigo-500/50">
+          <i data-lucide="radar" aria-hidden="true" class="w-3.5 h-3.5"></i>
           <span id="nav-lbl-tab1">1. Command & Predictive Analytics</span>
         </button>
-        <button id="nav-tab2" role="tab" aria-selected="false" onclick="switchTab('tab2')" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent">
-          <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+        <button id="nav-tab2" type="button" role="tab" data-tab="tab2" aria-selected="false" aria-controls="tab2" tabindex="-1" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent">
+          <i data-lucide="cpu" aria-hidden="true" class="w-3.5 h-3.5"></i>
           <span id="nav-lbl-tab2">2. Placement Engine, AI Copilot & War-Room</span>
         </button>
-        <button id="nav-tab3" role="tab" aria-selected="false" onclick="switchTab('tab3')" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent">
-          <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+        <button id="nav-tab3" type="button" role="tab" data-tab="tab3" aria-selected="false" aria-controls="tab3" tabindex="-1" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent">
+          <i data-lucide="zap" aria-hidden="true" class="w-3.5 h-3.5"></i>
           <span id="nav-lbl-tab3">3. Eco-Labs, Mobility & Sustainability</span>
         </button>
-        <button id="nav-tab4" role="tab" aria-selected="false" onclick="switchTab('tab4')" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent">
-          <i data-lucide="award" class="w-3.5 h-3.5"></i>
+        <button id="nav-tab4" type="button" role="tab" data-tab="tab4" aria-selected="false" aria-controls="tab4" tabindex="-1" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent">
+          <i data-lucide="award" aria-hidden="true" class="w-3.5 h-3.5"></i>
           <span id="nav-lbl-tab4">4. Industry Portal, Hackathons & Alumni</span>
         </button>
-        <button id="nav-tab5" role="tab" aria-selected="false" onclick="switchTab('tab5')" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-amber-300/90 hover:text-amber-200 hover:bg-amber-500/10 border border-transparent">
-          <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
+        <button id="nav-tab5" type="button" role="tab" data-tab="tab5" aria-selected="false" aria-controls="tab5" tabindex="-1" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-amber-300/90 hover:text-amber-200 hover:bg-amber-500/10 border border-transparent">
+          <i data-lucide="trophy" aria-hidden="true" class="w-3.5 h-3.5"></i>
           <span id="nav-lbl-tab5">5. Focus OS, Faculty & Judge ROI</span>
         </button>
-      </nav>
-    </div>
+      </div>
+    </nav>
   </header>
 
   <!-- ======================================================================= -->
   <!-- MAIN WORKSPACE                                                          -->
   <!-- ======================================================================= -->
-  <main id="main-workspace" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 no-print">
+  <main id="main-workspace" tabindex="-1" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 no-print">
 
     <!-- Dynamic Multi-Persona Context Banner -->
     <div id="persona-banner" class="p-3.5 rounded-2xl bg-gradient-to-r from-indigo-950/80 via-obsidian-850 to-cyan-950/60 border border-indigo-500/30 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div id="persona-banner-icon" class="w-9 h-9 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center border border-indigo-500/30">
-          <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+          <i data-lucide="graduation-cap" aria-hidden="true" class="w-4 h-4"></i>
         </div>
         <div>
           <h2 id="persona-banner-title" class="font-display font-bold text-xs sm:text-sm text-white">Student Autonomous Workspace — Aarav Deshmukh (B.Tech CS '26)</h2>
@@ -312,13 +318,13 @@
     <!-- ======================================================================= -->
     <!-- TAB 1: COMMAND & PREDICTIVE ANALYTICS                                   -->
     <!-- ======================================================================= -->
-    <section id="tab1" class="tab-section active-tab space-y-6">
+    <section id="tab1" role="tabpanel" aria-labelledby="nav-tab1" aria-hidden="false" class="tab-section active-tab space-y-6">
       <!-- 4 Live Linked KPI Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="glass-card glass-card-hover p-4 rounded-2xl transition">
           <div class="flex items-center justify-between text-xs text-slate-400 font-medium">
             <span id="kpi-lbl-1">Placement Readiness Index</span>
-            <span class="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center"><i data-lucide="target" class="w-4 h-4"></i></span>
+            <span class="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center"><i data-lucide="target" aria-hidden="true" class="w-4 h-4"></i></span>
           </div>
           <div class="mt-2 flex items-baseline gap-2.5">
             <span id="kpi-readiness" class="font-display text-3xl font-extrabold text-white">88%</span>
@@ -330,7 +336,7 @@
         <div class="glass-card glass-card-hover p-4 rounded-2xl transition">
           <div class="flex items-center justify-between text-xs text-slate-400 font-medium">
             <span id="kpi-lbl-2">Attendance Safety Buffer</span>
-            <span class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center"><i data-lucide="shield-check" class="w-4 h-4"></i></span>
+            <span class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center"><i data-lucide="shield-check" aria-hidden="true" class="w-4 h-4"></i></span>
           </div>
           <div class="mt-2 flex items-baseline gap-2.5">
             <span id="kpi-attendance" class="font-display text-3xl font-extrabold text-white">84.0%</span>
@@ -342,7 +348,7 @@
         <div class="glass-card glass-card-hover p-4 rounded-2xl transition">
           <div class="flex items-center justify-between text-xs text-slate-400 font-medium">
             <span id="kpi-lbl-3">Eco-Lab Carbon Credits</span>
-            <span class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i data-lucide="leaf" class="w-4 h-4"></i></span>
+            <span class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i data-lucide="leaf" aria-hidden="true" class="w-4 h-4"></i></span>
           </div>
           <div class="mt-2 flex items-baseline gap-2.5">
             <span id="kpi-eco-credits" class="font-display text-3xl font-extrabold text-emerald-400">480 pts</span>
@@ -354,7 +360,7 @@
         <div class="glass-card glass-card-hover p-4 rounded-2xl transition">
           <div class="flex items-center justify-between text-xs text-slate-400 font-medium">
             <span id="kpi-lbl-4">Matched Industry R&D</span>
-            <span class="w-8 h-8 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center"><i data-lucide="briefcase" class="w-4 h-4"></i></span>
+            <span class="w-8 h-8 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center"><i data-lucide="briefcase" aria-hidden="true" class="w-4 h-4"></i></span>
           </div>
           <div class="mt-2 flex items-baseline gap-2.5">
             <span id="kpi-sprints-matched" class="font-display text-3xl font-extrabold text-white">4 Live</span>
@@ -372,7 +378,8 @@
               <h2 class="font-display font-bold text-lg text-white">Skill-Gap Radar: Student vs. Tier-1 Benchmarks</h2>
               <p class="text-xs text-slate-400">5-axis competency vector compared against recruiter hiring medians</p>
             </div>
-            <select id="benchmark-selector" onchange="updateRadarBenchmark()" class="rounded-xl bg-obsidian-900 border border-slate-700 px-3 py-1.5 text-xs font-semibold text-cyan-300 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <label for="benchmark-selector" class="sr-only">Select Company Benchmark</label>
+            <select id="benchmark-selector" class="rounded-xl bg-obsidian-900 border border-slate-700 px-3 py-1.5 text-xs font-semibold text-cyan-300 focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <option value="nvidia">NVIDIA (AI & Systems)</option>
               <option value="tatatech">Tata Technologies (EV & Digital)</option>
               <option value="bajaj">Bajaj Auto (Autonomous & ML)</option>
@@ -380,7 +387,7 @@
             </select>
           </div>
           <div class="relative flex-1 min-h-[310px] w-full flex items-center justify-center">
-            <canvas id="radarChart"></canvas>
+            <canvas id="radarChart" role="img" aria-label="5-axis competency radar chart comparing student profile to Tier-1 benchmark"></canvas>
           </div>
         </div>
 
@@ -400,33 +407,33 @@
 
       <!-- Quick Navigation Launchpad -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div onclick="switchTab('tab2')" class="glass-card glass-card-hover p-4 rounded-2xl cursor-pointer transition space-y-1.5">
-          <div class="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4"></i></div>
+        <button type="button" data-nav-tab="tab2" class="text-left glass-card glass-card-hover p-4 rounded-2xl cursor-pointer transition space-y-1.5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center"><i data-lucide="sparkles" aria-hidden="true" class="w-4 h-4"></i></div>
           <h3 class="font-display font-bold text-xs text-white">AI Career Copilot & War-Room</h3>
           <p class="text-[11px] text-slate-400">Placement odds, voice AI, ATS scorer & offer calculator.</p>
-        </div>
-        <div onclick="switchTab('tab3')" class="glass-card glass-card-hover p-4 rounded-2xl cursor-pointer transition space-y-1.5">
-          <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center"><i data-lucide="zap" class="w-4 h-4"></i></div>
+        </button>
+        <button type="button" data-nav-tab="tab3" class="text-left glass-card glass-card-hover p-4 rounded-2xl cursor-pointer transition space-y-1.5">
+          <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center"><i data-lucide="zap" aria-hidden="true" class="w-4 h-4"></i></div>
           <h3 class="font-display font-bold text-xs text-white">Eco-Labs, Grid & Smart Shuttle</h3>
           <p class="text-[11px] text-slate-400">GPU booking, campus energy heatmap & mess waste AI.</p>
-        </div>
-        <div onclick="switchTab('tab4')" class="glass-card glass-card-hover p-4 rounded-2xl cursor-pointer transition space-y-1.5">
-          <div class="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center"><i data-lucide="award" class="w-4 h-4"></i></div>
+        </button>
+        <button type="button" data-nav-tab="tab4" class="text-left glass-card glass-card-hover p-4 rounded-2xl cursor-pointer transition space-y-1.5">
+          <div class="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center"><i data-lucide="award" aria-hidden="true" class="w-4 h-4"></i></div>
           <h3 class="font-display font-bold text-xs text-white">Industry Sprints & Alumni Referrals</h3>
           <p class="text-[11px] text-slate-400">Verified skill certificates, hackathons & referral pitches.</p>
-        </div>
-        <div onclick="switchTab('tab5')" class="glass-card glass-card-hover p-4 rounded-2xl cursor-pointer transition space-y-1.5">
-          <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center"><i data-lucide="trophy" class="w-4 h-4"></i></div>
+        </button>
+        <button type="button" data-nav-tab="tab5" class="text-left glass-card glass-card-hover p-4 rounded-2xl cursor-pointer transition space-y-1.5">
+          <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center"><i data-lucide="trophy" aria-hidden="true" class="w-4 h-4"></i></div>
           <h3 class="font-display font-bold text-xs text-white">Focus OS, Faculty & Judge ROI</h3>
           <p class="text-[11px] text-slate-400">75% attendance guard, wellness circle, MCQ AI & ROI model.</p>
-        </div>
+        </button>
       </div>
     </section>
 
     <!-- ======================================================================= -->
     <!-- TAB 2: PLACEMENT ENGINE, AI COPILOT & CAREER WAR-ROOM                   -->
     <!-- ======================================================================= -->
-    <section id="tab2" class="tab-section space-y-6">
+    <section id="tab2" role="tabpanel" aria-labelledby="nav-tab2" aria-hidden="true" class="tab-section space-y-6">
       <!-- 1. Algorithmic Placement Probability Engine -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 glass-card p-6 rounded-2xl space-y-4">
@@ -437,42 +444,42 @@
 
           <div>
             <div class="flex justify-between text-xs font-semibold mb-1">
-              <span class="text-slate-300">Academic CGPA (Scale 10)</span>
+              <label for="inp-cgpa" class="text-slate-300">Academic CGPA (Scale 10)</label>
               <span id="lbl-cgpa" class="text-cyan-400 font-mono">8.7</span>
             </div>
-            <input id="inp-cgpa" type="range" min="6.0" max="10.0" step="0.1" value="8.7" oninput="updatePlacementSliders()" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+            <input id="inp-cgpa" type="range" min="6.0" max="10.0" step="0.1" value="8.7" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
           </div>
 
           <div>
             <div class="flex justify-between text-xs font-semibold mb-1">
-              <span class="text-slate-300">DSA & Algorithms</span>
+              <label for="inp-dsa" class="text-slate-300">DSA & Algorithms</label>
               <span id="lbl-dsa" class="text-cyan-400 font-mono">86%</span>
             </div>
-            <input id="inp-dsa" type="range" min="30" max="100" value="86" oninput="updatePlacementSliders()" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+            <input id="inp-dsa" type="range" min="30" max="100" value="86" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
           </div>
 
           <div>
             <div class="flex justify-between text-xs font-semibold mb-1">
-              <span class="text-slate-300">System Design</span>
+              <label for="inp-system" class="text-slate-300">System Design</label>
               <span id="lbl-system" class="text-cyan-400 font-mono">82%</span>
             </div>
-            <input id="inp-system" type="range" min="30" max="100" value="82" oninput="updatePlacementSliders()" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+            <input id="inp-system" type="range" min="30" max="100" value="82" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
           </div>
 
           <div>
             <div class="flex justify-between text-xs font-semibold mb-1">
-              <span class="text-slate-300">GenAI & ML</span>
+              <label for="inp-genai" class="text-slate-300">GenAI & ML</label>
               <span id="lbl-genai" class="text-cyan-400 font-mono">91%</span>
             </div>
-            <input id="inp-genai" type="range" min="30" max="100" value="91" oninput="updatePlacementSliders()" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+            <input id="inp-genai" type="range" min="30" max="100" value="91" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
           </div>
 
           <div>
             <div class="flex justify-between text-xs font-semibold mb-1">
-              <span class="text-slate-300">Cloud & DevOps</span>
+              <label for="inp-cloud" class="text-slate-300">Cloud & DevOps</label>
               <span id="lbl-cloud" class="text-cyan-400 font-mono">84%</span>
             </div>
-            <input id="inp-cloud" type="range" min="30" max="100" value="84" oninput="updatePlacementSliders()" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+            <input id="inp-cloud" type="range" min="30" max="100" value="84" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
           </div>
 
           <div class="p-3.5 rounded-xl bg-indigo-950/50 border border-indigo-500/30 flex items-center justify-between">
@@ -495,26 +502,26 @@
         </div>
       </div>
 
-      <!-- 2. Gemini AI Career Copilot + Voice Assistant (with Optional API Key) -->
+      <!-- 2. Gemini AI Career Copilot + Voice Assistant -->
       <div class="glass-card p-6 rounded-2xl border-indigo-500/30 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-4">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white flex items-center justify-center shadow-lg">
-              <i data-lucide="sparkles" class="w-5 h-5"></i>
+              <i data-lucide="sparkles" aria-hidden="true" class="w-5 h-5"></i>
             </div>
             <div>
               <div class="flex items-center gap-2">
                 <h2 class="font-display font-bold text-lg text-white">Gemini AI Career Copilot & Voice Assistant</h2>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">VOICE MIC + TTS</span>
               </div>
-              <p class="text-xs text-slate-400">Works offline with deterministic fallback or live with your optional Google Gemini API key</p>
+              <p class="text-xs text-slate-400">Server-proxied Gemini AI with automatic deterministic offline fallback</p>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <input id="gemini-api-key" type="password" placeholder="Optional Gemini API Key (AIza...)" onchange="saveGeminiKey(this.value)" class="rounded-xl bg-obsidian-900 border border-slate-700 px-3 py-2 text-xs text-slate-200 w-56 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
-            <button id="btn-voice-mic" onclick="toggleVoiceAssistant()" class="px-4 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/50 text-rose-200 text-xs font-semibold flex items-center gap-2 transition">
-              <i data-lucide="mic" class="w-4 h-4"></i>
+            <span id="ai-proxy-status" class="px-3 py-1.5 rounded-xl bg-obsidian-900 border border-slate-700 text-[11px] font-mono text-cyan-300">Offline Deterministic Mode</span>
+            <button id="btn-voice-mic" type="button" class="px-4 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/50 text-rose-200 text-xs font-semibold flex items-center gap-2 transition">
+              <i data-lucide="mic" aria-hidden="true" class="w-4 h-4"></i>
               <span id="voice-mic-label">Voice Command</span>
             </button>
           </div>
@@ -522,22 +529,22 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div class="lg:col-span-5 space-y-3.5">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button type="button" onclick="setCopilotPreset('sprint')" id="preset-sprint" class="preset-btn text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-indigo-500 bg-indigo-600/20 text-indigo-200 transition">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" role="group" aria-label="Copilot presets">
+              <button type="button" id="preset-sprint" aria-pressed="true" class="preset-btn text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-indigo-500 bg-indigo-600/20 text-indigo-200 transition">
                 7-Day Prep Sprint
               </button>
-              <button type="button" onclick="setCopilotPreset('rubric')" id="preset-rubric" class="preset-btn text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-slate-700 bg-obsidian-900 text-slate-300 hover:border-slate-600 transition">
+              <button type="button" id="preset-rubric" aria-pressed="false" class="preset-btn text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-slate-700 bg-obsidian-900 text-slate-300 hover:border-slate-600 transition">
                 Technical Interview Rubric
               </button>
             </div>
 
             <div>
-              <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">Custom Prompt / Target Role</label>
+              <label for="copilot-context" class="block text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">Custom Prompt / Target Role</label>
               <textarea id="copilot-context" rows="3" class="w-full rounded-xl bg-obsidian-900 border border-slate-700 p-3 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">NVIDIA — AI Systems & GenAI Infrastructure Engineer (₹28 LPA)</textarea>
             </div>
 
-            <button id="btn-run-copilot" onclick="runGeminiCopilot()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-semibold text-xs shadow-lg flex items-center justify-center gap-2 transition">
-              <i data-lucide="wand-2" class="w-4 h-4"></i>
+            <button id="btn-run-copilot" type="button" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-semibold text-xs shadow-lg flex items-center justify-center gap-2 transition">
+              <i data-lucide="wand-2" aria-hidden="true" class="w-4 h-4"></i>
               <span>Generate AI Career Blueprint</span>
             </button>
           </div>
@@ -546,15 +553,15 @@
             <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 mb-3">
               <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-400">Copilot Response Stream (<span id="copilot-lang-badge">EN</span>)</span>
               <div class="flex items-center gap-3">
-                <button onclick="speakCopilotOutput()" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1">
-                  <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Read Aloud
+                <button id="btn-speak-copilot" type="button" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1">
+                  <i data-lucide="volume-2" aria-hidden="true" class="w-3.5 h-3.5"></i> Read Aloud
                 </button>
-                <button onclick="copyCopilotOutput()" class="text-xs font-semibold text-indigo-400 hover:text-indigo-300 flex items-center gap-1">
-                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+                <button id="btn-copy-copilot" type="button" class="text-xs font-semibold text-indigo-400 hover:text-indigo-300 flex items-center gap-1">
+                  <i data-lucide="copy" aria-hidden="true" class="w-3.5 h-3.5"></i> Copy
                 </button>
               </div>
             </div>
-            <div id="copilot-output-box" class="text-xs text-slate-300 space-y-2 leading-relaxed overflow-y-auto max-h-[260px] pr-1">
+            <div id="copilot-output-box" aria-live="polite" class="text-xs text-slate-300 space-y-2 leading-relaxed overflow-y-auto max-h-[260px] pr-1">
               <div class="p-4 rounded-xl bg-obsidian-850 border border-slate-800">
                 <p class="font-semibold text-white mb-1">AI Copilot Ready</p>
                 <p class="text-slate-400">Select a preset, enter a custom prompt, or click <strong class="text-rose-300">Voice Command</strong> to synthesize personalized career guidance in English, Hindi, or Marathi.</p>
@@ -569,7 +576,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-lg">
-              <i data-lucide="file-check-2" class="w-5 h-5"></i>
+              <i data-lucide="file-check-2" aria-hidden="true" class="w-5 h-5"></i>
             </div>
             <div>
               <h2 class="font-display font-bold text-lg text-white">AI Resume ATS Analyzer & Mock Interview</h2>
@@ -580,10 +587,10 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div class="lg:col-span-5 space-y-3">
-            <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-400">Paste Resume Summary / Project Bullets</label>
+            <label for="ats-resume-input" class="block text-[10px] font-mono uppercase tracking-wider text-slate-400">Paste Resume Summary / Project Bullets</label>
             <textarea id="ats-resume-input" rows="5" class="w-full rounded-xl bg-obsidian-900 border border-slate-700 p-3 text-xs text-white leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500">B.Tech CS Final Year (CGPA 8.7). Engineered a sub-50ms RAG pipeline using Python, FastAPI, PyTorch, FAISS, and Docker. Deployed microservices on AWS EKS with Redis caching, reducing P99 latency by 42%. Solved 450+ DSA problems on LeetCode.</textarea>
-            <button id="btn-ats-analyze" onclick="runATSAndMockInterview()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-xs shadow-lg flex items-center justify-center gap-2 transition">
-              <i data-lucide="scan-search" class="w-4 h-4"></i>
+            <button id="btn-ats-analyze" type="button" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-xs shadow-lg flex items-center justify-center gap-2 transition">
+              <i data-lucide="scan-search" aria-hidden="true" class="w-4 h-4"></i>
               <span>Analyze ATS & Generate 3 Panel Questions</span>
             </button>
           </div>
@@ -611,15 +618,17 @@
             </div>
 
             <div class="flex flex-col sm:flex-row gap-2">
+              <label for="mock-q-select" class="sr-only">Select mock interview question</label>
               <select id="mock-q-select" class="rounded-xl bg-obsidian-900 border border-slate-700 px-3 py-2 text-xs text-cyan-300 font-semibold">
                 <option value="Q1">Answer Q1</option>
                 <option value="Q2">Answer Q2</option>
                 <option value="Q3">Answer Q3</option>
               </select>
+              <label for="mock-answer-input" class="sr-only">Write your technical answer</label>
               <input id="mock-answer-input" type="text" placeholder="Write your technical answer for instant AI rubric grading..." class="flex-1 rounded-xl bg-obsidian-850 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              <button onclick="evaluateMockAnswer()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0 transition">Grade Answer</button>
+              <button id="btn-grade-mock" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0 transition">Grade Answer</button>
             </div>
-            <div id="mock-eval-result" class="hidden p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-xs text-emerald-200"></div>
+            <div id="mock-eval-result" aria-live="polite" class="hidden p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-xs text-emerald-200"></div>
           </div>
         </div>
       </div>
@@ -629,7 +638,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white flex items-center justify-center shadow-lg">
-              <i data-lucide="code-2" class="w-5 h-5"></i>
+              <i data-lucide="code-2" aria-hidden="true" class="w-5 h-5"></i>
             </div>
             <div>
               <h2 class="font-display font-bold text-lg text-white">AI Code & Architecture Reviewer</h2>
@@ -641,7 +650,8 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div class="lg:col-span-6 space-y-3">
             <div class="flex items-center justify-between">
-              <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Code Snippet / System Spec</label>
+              <label for="code-review-input" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Code Snippet / System Spec</label>
+              <label for="code-lang-select" class="sr-only">Language or Architecture Type</label>
               <select id="code-lang-select" class="rounded-lg bg-obsidian-900 border border-slate-700 px-2.5 py-1 text-[11px] text-cyan-300">
                 <option value="Python / FastAPI">Python / FastAPI</option>
                 <option value="C++ / Algorithms">C++ / Algorithms</option>
@@ -656,8 +666,8 @@
                 duplicates.append(txns[i])
     query = f"SELECT * FROM audit WHERE id = '{txns[0]['id']}'"
     return duplicates, query</textarea>
-            <button id="btn-code-review" onclick="runAICodeReviewer()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-semibold text-xs shadow-lg flex items-center justify-center gap-2 transition">
-              <i data-lucide="shield-alert" class="w-4 h-4"></i>
+            <button id="btn-code-review" type="button" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-semibold text-xs shadow-lg flex items-center justify-center gap-2 transition">
+              <i data-lucide="shield-alert" aria-hidden="true" class="w-4 h-4"></i>
               <span>Run Big-O, Security & Readiness Audit</span>
             </button>
           </div>
@@ -670,7 +680,7 @@
               </div>
               <div class="p-3 rounded-xl bg-obsidian-900 border border-slate-800">
                 <div class="text-[10px] text-slate-400 uppercase">Security</div>
-                <div id="code-sec-badge" class="font-mono text-xs sm:text-sm font-extrabold text-amber-400 mt-1">1 SQLi (CWE-89)</div>
+                <div id="code-sec-badge" class="font-mono text-xs sm:text-sm font-extrabold text-amber-400 mt-1">1 SQLi Risk</div>
               </div>
               <div class="p-3 rounded-xl bg-obsidian-900 border border-slate-800">
                 <div class="text-[10px] text-slate-400 uppercase">Readiness</div>
@@ -678,11 +688,11 @@
               </div>
             </div>
 
-            <div id="code-review-output" class="p-4 rounded-2xl bg-obsidian-900 border border-slate-800 text-xs text-slate-300 space-y-2 leading-relaxed max-h-[210px] overflow-y-auto">
+            <div id="code-review-output" aria-live="polite" class="p-4 rounded-2xl bg-obsidian-900 border border-slate-800 text-xs text-slate-300 space-y-2 leading-relaxed max-h-[210px] overflow-y-auto">
               <p class="font-bold text-white">Refactoring Blueprint:</p>
               <ul class="list-disc pl-4 space-y-1.5">
                 <li><strong class="text-rose-300">Time/Space Optimization:</strong> Replace nested <code>O(N²)</code> loops with a single-pass hash <code>set()</code> to achieve <strong>O(N)</strong> time and <strong>O(N)</strong> auxiliary space.</li>
-                <li><strong class="text-amber-300">Security Vulnerability (CWE-89):</strong> Eliminate f-string SQL interpolation; use parameterized bind variables (<code>WHERE id = %s</code>).</li>
+                <li><strong class="text-amber-300">Security Check:</strong> Eliminate f-string SQL interpolation; use parameterized bind variables (<code>WHERE id = %s</code>).</li>
                 <li><strong class="text-emerald-300">Edge-Case Guard:</strong> Validate <code>if not txns:</code> before accessing <code>txns[0]</code> to prevent <code>IndexError</code>.</li>
               </ul>
             </div>
@@ -695,7 +705,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shadow-lg">
-              <i data-lucide="scale" class="w-5 h-5"></i>
+              <i data-lucide="scale" aria-hidden="true" class="w-5 h-5"></i>
             </div>
             <div>
               <h2 class="font-display font-bold text-lg text-white">Offer & In-Hand Salary War-Room</h2>
@@ -716,16 +726,16 @@
                 <span class="text-[10px] font-mono bg-indigo-500/20 text-indigo-200 px-2 py-0.5 rounded">22% CAGR</span>
               </div>
               <div>
-                <label class="block text-[10px] text-slate-400 mb-1">Base + Bonus CTC (₹ LPA)</label>
-                <input id="offA-ctc" type="number" step="0.5" value="12.0" oninput="calculateOfferComparison()" class="w-full rounded-xl bg-obsidian-850 border border-slate-700 px-3 py-1.5 text-xs text-white font-mono" />
+                <label for="offA-ctc" class="block text-[10px] text-slate-400 mb-1">Base + Bonus CTC (₹ LPA)</label>
+                <input id="offA-ctc" type="number" step="0.5" value="12.0" class="w-full rounded-xl bg-obsidian-850 border border-slate-700 px-3 py-1.5 text-xs text-white font-mono" />
               </div>
               <div>
-                <label class="block text-[10px] text-slate-400 mb-1">Annual Vested ESOPs (₹ LPA)</label>
-                <input id="offA-esop" type="number" step="0.5" value="2.5" oninput="calculateOfferComparison()" class="w-full rounded-xl bg-obsidian-850 border border-slate-700 px-3 py-1.5 text-xs text-white font-mono" />
+                <label for="offA-esop" class="block text-[10px] text-slate-400 mb-1">Annual Vested ESOPs (₹ LPA)</label>
+                <input id="offA-esop" type="number" step="0.5" value="2.5" class="w-full rounded-xl bg-obsidian-850 border border-slate-700 px-3 py-1.5 text-xs text-white font-mono" />
               </div>
               <div>
-                <label class="block text-[10px] text-slate-400 mb-1">Posting City (COL Index)</label>
-                <select id="offA-city" onchange="calculateOfferComparison()" class="w-full rounded-xl bg-obsidian-850 border border-slate-700 px-3 py-1.5 text-xs text-white">
+                <label for="offA-city" class="block text-[10px] text-slate-400 mb-1">Posting City (COL Index)</label>
+                <select id="offA-city" class="w-full rounded-xl bg-obsidian-850 border border-slate-700 px-3 py-1.5 text-xs text-white">
                   <option value="pune">Pune (1.00x COL)</option>
                   <option value="bengaluru">Bengaluru (1.22x COL)</option>
                   <option value="mumbai">Mumbai (1.35x COL)</option>
@@ -744,16 +754,16 @@
                 <span class="text-[10px] font-mono bg-emerald-500/20 text-emerald-200 px-2 py-0.5 rounded">12% CAGR</span>
               </div>
               <div>
-                <label class="block text-[10px] text-slate-400 mb-1">Fixed + Variable CTC (₹ LPA)</label>
-                <input id="offB-ctc" type="number" step="0.5" value="9.5" oninput="calculateOfferComparison()" class="w-full rounded-xl bg-obsidian-850 border border-slate-700 px-3 py-1.5 text-xs text-white font-mono" />
+                <label for="offB-ctc" class="block text-[10px] text-slate-400 mb-1">Fixed + Variable CTC (₹ LPA)</label>
+                <input id="offB-ctc" type="number" step="0.5" value="9.5" class="w-full rounded-xl bg-obsidian-850 border border-slate-700 px-3 py-1.5 text-xs text-white font-mono" />
               </div>
               <div>
-                <label class="block text-[10px] text-slate-400 mb-1">Joining / Retention Bonus (₹ LPA)</label>
-                <input id="offB-esop" type="number" step="0.5" value="1.0" oninput="calculateOfferComparison()" class="w-full rounded-xl bg-obsidian-850 border border-slate-700 px-3 py-1.5 text-xs text-white font-mono" />
+                <label for="offB-esop" class="block text-[10px] text-slate-400 mb-1">Joining / Retention Bonus (₹ LPA)</label>
+                <input id="offB-esop" type="number" step="0.5" value="1.0" class="w-full rounded-xl bg-obsidian-850 border border-slate-700 px-3 py-1.5 text-xs text-white font-mono" />
               </div>
               <div>
-                <label class="block text-[10px] text-slate-400 mb-1">Posting City (COL Index)</label>
-                <select id="offB-city" onchange="calculateOfferComparison()" class="w-full rounded-xl bg-obsidian-850 border border-slate-700 px-3 py-1.5 text-xs text-white">
+                <label for="offB-city" class="block text-[10px] text-slate-400 mb-1">Posting City (COL Index)</label>
+                <select id="offB-city" class="w-full rounded-xl bg-obsidian-850 border border-slate-700 px-3 py-1.5 text-xs text-white">
                   <option value="pune">Pune (1.00x COL)</option>
                   <option value="bengaluru">Bengaluru (1.22x COL)</option>
                   <option value="mumbai">Mumbai (1.35x COL)</option>
@@ -772,7 +782,7 @@
               <span class="text-[10px] font-mono text-slate-400">Tax & COL Adjusted</span>
             </div>
             <div class="flex-1 min-h-[195px]">
-              <canvas id="offerChart"></canvas>
+              <canvas id="offerChart" role="img" aria-label="3-year cumulative wealth trajectory comparison chart"></canvas>
             </div>
           </div>
         </div>
@@ -782,7 +792,7 @@
     <!-- ======================================================================= -->
     <!-- TAB 3: SMART ECO-LABS, MOBILITY & CAMPUS SUSTAINABILITY                 -->
     <!-- ======================================================================= -->
-    <section id="tab3" class="tab-section space-y-6">
+    <section id="tab3" role="tabpanel" aria-labelledby="nav-tab3" aria-hidden="true" class="tab-section space-y-6">
       <!-- 1. Conflict-Free Smart Lab & GPU Scheduler -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 glass-card p-6 rounded-2xl space-y-4">
@@ -792,8 +802,8 @@
           </div>
 
           <div>
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Campus Resource</label>
-            <select id="lab-select" onchange="renderLabSlotsGrid()" class="w-full rounded-xl bg-obsidian-900 border border-slate-700 px-3.5 py-2.5 text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <label for="lab-select" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Campus Resource</label>
+            <select id="lab-select" class="w-full rounded-xl bg-obsidian-900 border border-slate-700 px-3.5 py-2.5 text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <option value="NVIDIA GPU Cluster">NVIDIA GPU Cluster</option>
               <option value="Robotics Bay">Robotics Bay</option>
               <option value="Cloud Server Farm">Cloud Server Farm</option>
@@ -802,11 +812,11 @@
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Date</label>
-              <input id="lab-date" type="date" onchange="renderLabSlotsGrid()" class="w-full rounded-xl bg-obsidian-900 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <label for="lab-date" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Date</label>
+              <input id="lab-date" type="date" class="w-full rounded-xl bg-obsidian-900 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Allocation</label>
+              <label for="lab-team" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Allocation</label>
               <select id="lab-team" class="w-full rounded-xl bg-obsidian-900 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 <option value="Solo Researcher">Solo Researcher</option>
                 <option value="Sprint Pair">Sprint Pair</option>
@@ -816,16 +826,19 @@
           </div>
 
           <div>
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Time Slot (<span class="text-emerald-400">Off-Peak Eco-Slot = +50 Credits</span>)</label>
-            <div id="lab-slots-container" class="grid grid-cols-2 gap-2">
+            <div class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Time Slot (<span class="text-emerald-400">Off-Peak Eco-Slot = +50 Credits</span>)</div>
+            <div id="lab-slots-container" role="group" aria-label="Lab time slots" class="grid grid-cols-2 gap-2">
               <!-- Populated by JS -->
             </div>
           </div>
 
-          <input id="lab-tag" type="text" placeholder="Workload Tag (e.g., TensorRT-LLM Inference)" class="w-full rounded-xl bg-obsidian-900 border border-slate-700 px-3.5 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div>
+            <label for="lab-tag" class="sr-only">Workload Tag</label>
+            <input id="lab-tag" type="text" placeholder="Workload Tag (e.g., TensorRT-LLM Inference)" class="w-full rounded-xl bg-obsidian-900 border border-slate-700 px-3.5 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
 
-          <button onclick="bookLabSlot()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-lg flex items-center justify-center gap-2 transition">
-            <i data-lucide="calendar-check" class="w-4 h-4"></i>
+          <button id="btn-book-lab" type="button" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-lg flex items-center justify-center gap-2 transition">
+            <i data-lucide="calendar-check" aria-hidden="true" class="w-4 h-4"></i>
             <span>Confirm Conflict-Free Reservation</span>
           </button>
         </div>
@@ -840,7 +853,7 @@
               <span class="text-xs font-mono text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20">Eco-Routing Active</span>
             </div>
             <div class="h-40 w-full">
-              <canvas id="labChart"></canvas>
+              <canvas id="labChart" role="img" aria-label="Cluster compute load curve across daily time slots"></canvas>
             </div>
           </div>
 
@@ -857,11 +870,11 @@
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr class="border-b border-slate-800 text-[10px] font-mono uppercase text-slate-400">
-                    <th class="py-2 pr-2">Pass ID</th>
-                    <th class="py-2 pr-2">Resource</th>
-                    <th class="py-2 pr-2">Date & Slot</th>
-                    <th class="py-2 pr-2">Tier</th>
-                    <th class="py-2 text-right">Action</th>
+                    <th scope="col" class="py-2 pr-2">Pass ID</th>
+                    <th scope="col" class="py-2 pr-2">Resource</th>
+                    <th scope="col" class="py-2 pr-2">Date & Slot</th>
+                    <th scope="col" class="py-2 pr-2">Tier</th>
+                    <th scope="col" class="py-2 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody id="booking-ledger-tbody" class="divide-y divide-slate-800/70">
@@ -883,8 +896,8 @@
             </div>
             <p class="text-xs text-slate-400">Live power draw (kW), room occupancy %, and solar offset across campus blocks</p>
           </div>
-          <button onclick="optimizeCampusGridLoad()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-semibold shadow-lg flex items-center gap-2 transition shrink-0">
-            <i data-lucide="zap" class="w-4 h-4"></i>
+          <button id="btn-optimize-grid" type="button" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-semibold shadow-lg flex items-center gap-2 transition shrink-0">
+            <i data-lucide="zap" aria-hidden="true" class="w-4 h-4"></i>
             <span>Auto-Balance Grid Load (+75 Credits)</span>
           </button>
         </div>
@@ -903,8 +916,8 @@
               <h2 class="font-display font-bold text-lg text-white">Live Campus Shuttle & Commute Predictor</h2>
               <p class="text-xs text-slate-400">Real-time arrival countdowns synced with your 08:30 AM first lecture</p>
             </div>
-            <button onclick="reserveShuttleSeat()" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition flex items-center gap-1.5">
-              <i data-lucide="ticket" class="w-3.5 h-3.5"></i> Reserve Seat (+20 Pts)
+            <button id="btn-reserve-shuttle" type="button" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition flex items-center gap-1.5">
+              <i data-lucide="ticket" aria-hidden="true" class="w-3.5 h-3.5"></i> Reserve Seat (+20 Pts)
             </button>
           </div>
           <div id="shuttle-routes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -926,10 +939,10 @@
             <div class="space-y-3">
               <div>
                 <div class="flex justify-between text-xs font-semibold mb-1">
-                  <span class="text-slate-300">Predicted Daily Campus Attendance</span>
+                  <label for="mess-att-slider" class="text-slate-300">Predicted Daily Campus Attendance</label>
                   <span id="mess-att-label" class="font-mono text-cyan-400">82% (2,460 Students)</span>
                 </div>
-                <input id="mess-att-slider" type="range" min="40" max="100" value="82" oninput="updateMessWastePredictor()" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+                <input id="mess-att-slider" type="range" min="40" max="100" value="82" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
               </div>
 
               <div class="grid grid-cols-2 gap-3 pt-1">
@@ -945,8 +958,8 @@
             </div>
           </div>
 
-          <button onclick="commitMessBatchForecast()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-600 to-emerald-600 hover:from-amber-500 hover:to-emerald-500 text-white text-xs font-semibold shadow-lg flex items-center justify-center gap-2 transition">
-            <i data-lucide="utensils" class="w-4 h-4"></i>
+          <button id="btn-commit-mess" type="button" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-600 to-emerald-600 hover:from-amber-500 hover:to-emerald-500 text-white text-xs font-semibold shadow-lg flex items-center justify-center gap-2 transition">
+            <i data-lucide="utensils" aria-hidden="true" class="w-4 h-4"></i>
             <span>Lock Smart Mess Forecast (+35 Eco-Credits)</span>
           </button>
         </div>
@@ -956,7 +969,7 @@
     <!-- ======================================================================= -->
     <!-- TAB 4: INDUSTRY PARTNER PORTAL, HACKATHONS & ALUMNI CONNECT             -->
     <!-- ======================================================================= -->
-    <section id="tab4" class="tab-section space-y-6">
+    <section id="tab4" role="tabpanel" aria-labelledby="nav-tab4" aria-hidden="true" class="tab-section space-y-6">
       <!-- 1. Closed-Loop Industry Micro-Challenge Portal + 2. Verifiable Skill Certificates -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 glass-card p-6 rounded-2xl space-y-4">
@@ -965,22 +978,22 @@
             <p class="text-xs text-slate-400">Publish live R&D problems that sync immediately to Tab 1 & student feeds</p>
           </div>
 
-          <form onsubmit="publishIndustryChallenge(event)" class="space-y-3.5">
+          <form id="form-industry-challenge" class="space-y-3.5">
             <div>
-              <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Partner Company</label>
+              <label for="ind-comp" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Partner Company</label>
               <input id="ind-comp" type="text" required placeholder="e.g., Tata Technologies" class="w-full rounded-xl bg-obsidian-900 border border-slate-700 px-3.5 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
-              <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">R&D Micro-Challenge Title</label>
+              <label for="ind-role" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">R&D Micro-Challenge Title</label>
               <input id="ind-role" type="text" required placeholder="e.g., Digital Twin EV Motor Predictive Health" class="w-full rounded-xl bg-obsidian-900 border border-slate-700 px-3.5 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Stipend / PPO Tag</label>
+                <label for="ind-ctc" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Stipend / PPO Tag</label>
                 <input id="ind-ctc" type="text" required value="₹45k/mo + ₹20 LPA PPO" class="w-full rounded-xl bg-obsidian-900 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
               <div>
-                <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Primary Track</label>
+                <label for="ind-dom" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Primary Track</label>
                 <select id="ind-dom" class="w-full rounded-xl bg-obsidian-900 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
                   <option value="GenAI & ML">GenAI & ML</option>
                   <option value="DSA & Algorithms">DSA & Algorithms</option>
@@ -989,7 +1002,7 @@
               </div>
             </div>
             <button type="submit" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs shadow-lg flex items-center justify-center gap-2 transition">
-              <i data-lucide="radio" class="w-4 h-4"></i>
+              <i data-lucide="radio" aria-hidden="true" class="w-4 h-4"></i>
               <span>Publish Live R&D Problem</span>
             </button>
           </form>
@@ -1014,7 +1027,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white flex items-center justify-center shadow-lg">
-              <i data-lucide="user-check" class="w-5 h-5"></i>
+              <i data-lucide="user-check" aria-hidden="true" class="w-5 h-5"></i>
             </div>
             <div>
               <h2 class="font-display font-bold text-lg text-white">Alumni & Mentor 1-Click Referral Engine</h2>
@@ -1022,7 +1035,8 @@
             </div>
           </div>
 
-          <select id="alumni-company-filter" onchange="renderAlumniGrid()" class="rounded-xl bg-obsidian-900 border border-slate-700 px-3.5 py-2 text-xs font-semibold text-cyan-300 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <label for="alumni-company-filter" class="sr-only">Filter alumni by partner company</label>
+          <select id="alumni-company-filter" class="rounded-xl bg-obsidian-900 border border-slate-700 px-3.5 py-2 text-xs font-semibold text-cyan-300 focus:outline-none focus:ring-2 focus:ring-indigo-500">
             <option value="ALL">All Partner Companies (4 Alumni)</option>
             <option value="NVIDIA">NVIDIA</option>
             <option value="Tata Technologies">Tata Technologies</option>
@@ -1039,15 +1053,15 @@
           <div class="lg:col-span-5 bg-obsidian-900/95 rounded-2xl border border-slate-800 p-4 flex flex-col justify-between space-y-3">
             <div>
               <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2.5">
-                <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-400 font-bold">Tailored LinkedIn / Email Pitch</span>
-                <button onclick="copyReferralPitch()" class="text-xs font-semibold text-cyan-400 hover:text-cyan-300 flex items-center gap-1">
-                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> 1-Click Copy
+                <label for="referral-pitch-output" class="text-[11px] font-mono uppercase tracking-wider text-emerald-400 font-bold">Tailored LinkedIn / Email Pitch</label>
+                <button id="btn-copy-pitch" type="button" class="text-xs font-semibold text-cyan-400 hover:text-cyan-300 flex items-center gap-1">
+                  <i data-lucide="copy" aria-hidden="true" class="w-3.5 h-3.5"></i> 1-Click Copy
                 </button>
               </div>
               <textarea id="referral-pitch-output" rows="6" class="w-full rounded-xl bg-obsidian-950 border border-slate-800 p-3 text-xs text-slate-200 leading-relaxed focus:outline-none">Hi Rohan, I'm Aarav (CS '26, CGPA 8.7) from your alma mater. Loved your work on CUDA & TensorRT at NVIDIA! I recently built a sub-50ms Voice RAG pipeline (91% GenAI readiness score) and would be grateful for a quick 5-min chat or referral for open AI Systems roles. Happy to share my verified NexusAI credential hash!</textarea>
             </div>
-            <button onclick="sendAlumniReferralRequest()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white font-semibold text-xs shadow-lg flex items-center justify-center gap-2 transition">
-              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            <button id="btn-send-referral" type="button" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-500 hover:to-emerald-500 text-white font-semibold text-xs shadow-lg flex items-center justify-center gap-2 transition">
+              <i data-lucide="send" aria-hidden="true" class="w-3.5 h-3.5"></i>
               <span>Send Verified Referral Request</span>
             </button>
           </div>
@@ -1075,12 +1089,13 @@
             <p class="text-xs text-slate-400">Auto-match with complementary Frontend, AI/ML & Systems builders</p>
           </div>
           <div class="flex gap-2">
+            <label for="matchmaker-role" class="sr-only">Select your team specialty</label>
             <select id="matchmaker-role" class="flex-1 rounded-xl bg-obsidian-900 border border-slate-700 px-3 py-2 text-xs font-semibold text-white">
               <option value="AI/ML">My Specialty: AI / ML</option>
               <option value="Frontend">My Specialty: Frontend</option>
               <option value="Systems">My Specialty: Systems</option>
             </select>
-            <button onclick="findIdealTeammates()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition">Auto-Match</button>
+            <button id="btn-matchmaker" type="button" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition">Auto-Match</button>
           </div>
           <div id="teammates-results" class="space-y-2.5">
             <!-- Populated by JS -->
@@ -1092,7 +1107,7 @@
     <!-- ======================================================================= -->
     <!-- TAB 5: FOCUS OS, FACULTY TOOLS & JUDGE ROI SIMULATOR                    -->
     <!-- ======================================================================= -->
-    <section id="tab5" class="tab-section space-y-6">
+    <section id="tab5" role="tabpanel" aria-labelledby="nav-tab5" aria-hidden="true" class="tab-section space-y-6">
       <!-- 1. 75% Attendance Guard -->
       <div class="glass-card p-6 rounded-2xl space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-4">
@@ -1100,9 +1115,12 @@
             <h2 class="font-display font-bold text-lg text-white">75% Attendance Guard (Live Synced with Tab 1)</h2>
             <p class="text-xs text-slate-400">Input total and attended lectures to compute exact safe-to-miss buffers or recovery classes</p>
           </div>
-          <form onsubmit="addAttendanceCourse(event)" class="flex flex-wrap items-center gap-2">
+          <form id="form-attendance-course" class="flex flex-wrap items-center gap-2">
+            <label for="att-name" class="sr-only">Course Name</label>
             <input id="att-name" type="text" required placeholder="Course Name" class="rounded-xl bg-obsidian-900 border border-slate-700 px-3 py-1.5 text-xs text-white" />
+            <label for="att-attended" class="sr-only">Attended Lectures</label>
             <input id="att-attended" type="number" required min="0" max="300" placeholder="Attended" class="w-24 rounded-xl bg-obsidian-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white" />
+            <label for="att-total" class="sr-only">Total Lectures</label>
             <input id="att-total" type="number" required min="1" max="300" placeholder="Total" class="w-24 rounded-xl bg-obsidian-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white" />
             <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">+ Add Course</button>
           </form>
@@ -1124,21 +1142,22 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
             <div class="sm:col-span-5 bg-obsidian-900/90 border border-slate-800 p-4 rounded-2xl flex flex-col items-center text-center space-y-3">
-              <div class="flex items-center gap-1.5">
-                <button onclick="setPomodoroMode(25)" id="pomo-mode-25" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-semibold">25m Focus</button>
-                <button onclick="setPomodoroMode(5)" id="pomo-mode-5" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold">5m Break</button>
+              <div class="flex items-center gap-1.5" role="group" aria-label="Pomodoro timer modes">
+                <button type="button" id="pomo-mode-25" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-semibold">25m Focus</button>
+                <button type="button" id="pomo-mode-5" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold">5m Break</button>
               </div>
               <div class="w-32 h-32 rounded-full border-4 border-indigo-500/40 flex items-center justify-center bg-obsidian-950 shadow-inner">
-                <span id="pomo-display" class="font-mono text-2xl font-extrabold text-white">25:00</span>
+                <span id="pomo-display" aria-live="off" class="font-mono text-2xl font-extrabold text-white">25:00</span>
               </div>
               <div class="flex items-center gap-2">
-                <button onclick="togglePomodoro()" id="pomo-btn" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">Start</button>
-                <button onclick="resetPomodoro()" class="px-3 py-1.5 rounded-xl bg-obsidian-850 border border-slate-700 text-slate-300 text-xs font-semibold">Reset</button>
+                <button type="button" id="pomo-btn" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">Start</button>
+                <button type="button" id="btn-pomo-reset" class="px-3 py-1.5 rounded-xl bg-obsidian-850 border border-slate-700 text-slate-300 text-xs font-semibold">Reset</button>
               </div>
             </div>
 
             <div class="sm:col-span-7 bg-obsidian-900/90 border border-slate-800 p-4 rounded-2xl space-y-3">
-              <form onsubmit="addTask(event)" class="flex gap-2">
+              <form id="form-add-task" class="flex gap-2">
+                <label for="task-input" class="sr-only">Add urgent and important task</label>
                 <input id="task-input" type="text" required placeholder="Add Urgent & Important task..." class="flex-1 rounded-xl bg-obsidian-950 border border-slate-700 px-3 py-1.5 text-xs text-white" />
                 <button type="submit" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">+ Add</button>
               </form>
@@ -1161,13 +1180,13 @@
 
           <div class="space-y-2">
             <div class="text-[11px] text-slate-300 font-semibold">Anonymous Mood Check-In:</div>
-            <div class="grid grid-cols-4 gap-2 text-center">
-              <button onclick="logMoodCheckin('Focused & Calm')" class="p-2 rounded-xl bg-obsidian-900 hover:bg-emerald-950/50 border border-slate-700 hover:border-emerald-500/50 text-xs transition">😌 Calm</button>
-              <button onclick="logMoodCheckin('High Energy')" class="p-2 rounded-xl bg-obsidian-900 hover:bg-cyan-950/50 border border-slate-700 hover:border-cyan-500/50 text-xs transition">⚡ Driven</button>
-              <button onclick="logMoodCheckin('Exam Pressure')" class="p-2 rounded-xl bg-obsidian-900 hover:bg-amber-950/50 border border-slate-700 hover:border-amber-500/50 text-xs transition">😓 Stressed</button>
-              <button onclick="logMoodCheckin('Need Break')" class="p-2 rounded-xl bg-obsidian-900 hover:bg-rose-950/50 border border-slate-700 hover:border-rose-500/50 text-xs transition">🔋 Tired</button>
+            <div class="grid grid-cols-4 gap-2 text-center" role="group" aria-label="Anonymous mood check-in">
+              <button type="button" data-mood="Focused & Calm" class="p-2 rounded-xl bg-obsidian-900 hover:bg-emerald-950/50 border border-slate-700 hover:border-emerald-500/50 text-xs transition">😌 Calm</button>
+              <button type="button" data-mood="High Energy" class="p-2 rounded-xl bg-obsidian-900 hover:bg-cyan-950/50 border border-slate-700 hover:border-cyan-500/50 text-xs transition">⚡ Driven</button>
+              <button type="button" data-mood="Exam Pressure" class="p-2 rounded-xl bg-obsidian-900 hover:bg-amber-950/50 border border-slate-700 hover:border-amber-500/50 text-xs transition">😓 Stressed</button>
+              <button type="button" data-mood="Need Break" class="p-2 rounded-xl bg-obsidian-900 hover:bg-rose-950/50 border border-slate-700 hover:border-rose-500/50 text-xs transition">🔋 Tired</button>
             </div>
-            <p id="wellness-feedback" class="text-[11px] text-emerald-300 font-medium pt-0.5">Tip: Try 2 cycles of 4-7-8 breathing before coding interviews.</p>
+            <p id="wellness-feedback" aria-live="polite" class="text-[11px] text-emerald-300 font-medium pt-0.5">Tip: Try 2 cycles of 4-7-8 breathing before coding interviews.</p>
           </div>
 
           <div class="flex items-center justify-between bg-obsidian-900 border border-slate-800 p-3.5 rounded-2xl">
@@ -1180,7 +1199,7 @@
                 <div class="text-[11px] text-slate-400">Inhale 4s • Hold 7s • Exhale 8s</div>
               </div>
             </div>
-            <button id="btn-breath-toggle" onclick="toggleBreathingExercise()" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition">
+            <button id="btn-breath-toggle" type="button" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition">
               Start Guide
             </button>
           </div>
@@ -1192,7 +1211,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-lg">
-              <i data-lucide="book-open-check" class="w-5 h-5"></i>
+              <i data-lucide="book-open-check" aria-hidden="true" class="w-5 h-5"></i>
             </div>
             <div>
               <h2 class="font-display font-bold text-lg text-white">AI Professor Quiz & Assignment Generator</h2>
@@ -1200,8 +1219,9 @@
             </div>
           </div>
           <div class="flex gap-2 w-full sm:w-auto">
+            <label for="faculty-topic-input" class="sr-only">Syllabus topic for quiz generation</label>
             <input id="faculty-topic-input" type="text" value="Retrieval-Augmented Generation (RAG) & Vector Databases" class="flex-1 sm:w-80 rounded-xl bg-obsidian-900 border border-slate-700 px-3.5 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <button onclick="generateProfessorQuiz()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0 transition">
+            <button id="btn-generate-quiz" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0 transition">
               Generate 5 MCQs
             </button>
           </div>
@@ -1212,8 +1232,8 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
-          <span id="faculty-quiz-score" class="text-xs font-mono text-cyan-300 font-bold">Select answers above and click Grade Quiz</span>
-          <button onclick="gradeProfessorQuiz()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+          <span id="faculty-quiz-score" aria-live="polite" class="text-xs font-mono text-cyan-300 font-bold">Select answers above and click Grade Quiz</span>
+          <button id="btn-grade-quiz" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
             Submit & Score Quiz
           </button>
         </div>
@@ -1234,7 +1254,8 @@
           </div>
         </div>
 
-        <input id="roi-slider" type="range" min="1000" max="50000" step="1000" value="12000" oninput="updateROISimulator()" class="w-full h-2 bg-slate-800 rounded-lg cursor-pointer" />
+        <label for="roi-slider" class="sr-only">Simulated institution student population</label>
+        <input id="roi-slider" type="range" min="1000" max="50000" step="1000" value="12000" class="w-full h-2 bg-slate-800 rounded-lg cursor-pointer" />
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="p-4 rounded-xl bg-indigo-950/40 border border-indigo-500/30">
@@ -1263,13 +1284,7 @@
 
   </main>
 
-  <!-- Application Scripts -->
-  <script src="js/data.js"></script>
-  <script src="js/charts.js"></script>
-  <script src="js/placement.js"></script>
-  <script src="js/campus.js"></script>
-  <script src="js/industry.js"></script>
-  <script src="js/focus.js"></script>
-  <script src="js/main.js"></script>
+  <!-- Application Module Entry -->
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

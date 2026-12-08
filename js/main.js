@@ -1,22 +1,86 @@
-window.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('lab-date').value = new Date().toISOString().split('T')[0];
-  try {
-    const savedKey = localStorage.getItem(GEMINI_KEY_STORAGE);
-    if (savedKey) document.getElementById('gemini-api-key').value = savedKey;
-  } catch (e) {}
+import {
+  I18N,
+  PITCH_BEATS,
+  VALID_LANGS,
+  VALID_PERSONAS,
+  VALID_TABS,
+  appState,
+  cleanupRuntime,
+  resetState,
+  runtime,
+  saveState
+} from './data.js';
+import {
+  computeAttendanceSummary,
+  initCharts,
+  renderAnomalyTicker,
+  syncChartForTab,
+  updateRadarBenchmark
+} from './charts.js';
+import {
+  calculateOfferComparison,
+  copyCopilotOutput,
+  evaluateMockAnswer,
+  runAICodeReviewer,
+  runATSAndMockInterview,
+  runGeminiCopilot,
+  setCopilotPreset,
+  speakCopilotOutput,
+  toggleVoiceAssistant,
+  updatePlacementSliders
+} from './placement.js';
+import {
+  bookLabSlot,
+  commitMessBatchForecast,
+  optimizeCampusGridLoad,
+  renderBookingLedger,
+  renderCampusHeatmap,
+  renderLabSlotsGrid,
+  renderShuttleRoutes,
+  reserveShuttleSeat,
+  updateMessWastePredictor
+} from './campus.js';
+import {
+  closeCertModal,
+  copyCertHash,
+  copyReferralPitch,
+  findIdealTeammates,
+  publishIndustryChallenge,
+  renderAlumniGrid,
+  renderChallenges,
+  renderHackathons,
+  selectAlumniForPitch,
+  sendAlumniReferralRequest
+} from './industry.js';
+import {
+  addAttendanceCourse,
+  addTask,
+  generateProfessorQuiz,
+  gradeProfessorQuiz,
+  logMoodCheckin,
+  renderAttendanceCards,
+  renderTasks,
+  resetPomodoro,
+  setPomodoroMode,
+  toggleBreathingExercise,
+  togglePomodoro,
+  updateROISimulator
+} from './focus.js';
+import { el, refreshIcons, setChildren, showToast } from './utils.js';
 
-  initISTClock();
-  initCharts();
-  syncAllUI();
-  calculateOfferComparison();
-  updateMessWastePredictor();
-  updateROISimulator();
-  findIdealTeammates();
-  generateProfessorQuiz(false);
-  if (window.lucide) lucide.createIcons();
-});
+function syncAfterCourseOrChallenge() {
+  renderAnomalyTicker(switchTab);
+  updateGlobalTelemetry();
+}
 
-function initISTClock() {
+export function initISTClock() {
+  if (runtime.clockInterval) {
+    clearInterval(runtime.clockInterval);
+    runtime.clockInterval = null;
+  }
+  const clockEl = document.getElementById('live-ist-clock');
+  if (!clockEl) return;
+
   const update = () => {
     const now = new Date();
     const str = now.toLocaleString('en-IN', {
@@ -30,107 +94,92 @@ function initISTClock() {
       second: '2-digit',
       hour12: true
     });
-    document.getElementById('live-ist-clock').textContent = `${str} IST`;
+    clockEl.textContent = `${str} IST`;
   };
   update();
-  setInterval(update, 1000);
+  runtime.clockInterval = setInterval(update, 1000);
 }
 
-function syncAllUI() {
-  document.getElementById('inp-cgpa').value = appState.student.cgpa;
-  document.getElementById('inp-dsa').value = appState.student.dsa;
-  document.getElementById('inp-system').value = appState.student.system;
-  document.getElementById('inp-genai').value = appState.student.genai;
-  document.getElementById('inp-cloud').value = appState.student.cloud;
-  document.getElementById('ui-lang-select').value = appState.lang || 'en';
+export function updateGlobalTelemetry() {
+  const setTxt = (id, val) => {
+    const node = document.getElementById(id);
+    if (node) node.textContent = String(val);
+  };
 
-  applyLanguageStrings(appState.lang || 'en');
-  applyPersonaBanner(appState.persona || 'student');
-  renderAnomalyTicker();
-  renderShuttleRoutes();
-  renderCampusHeatmap();
-  renderAlumniGrid();
-  renderAttendanceCards();
-  updatePlacementSliders();
-  renderLabSlotsGrid();
-  renderBookingLedger();
-  renderChallenges();
-  renderHackathons();
-  renderTasks();
-  updateGlobalTelemetry();
-  switchTab(appState.activeTab || 'tab1', false);
-  if (window.lucide) lucide.createIcons();
+  setTxt('kpi-eco-credits', `${appState.ecoCredits} pts`);
+  setTxt('kpi-co2-saved', `${appState.co2Saved} kg CO2`);
+  setTxt('kpi-bookings-count', appState.bookings.length);
+  setTxt('kpi-certs-count', appState.claimedCerts);
+  setTxt('kpi-sprints-matched', `${appState.challenges.length} Live`);
+
+  const { averagePct, bufferDiff } = computeAttendanceSummary(appState.courses);
+  setTxt('kpi-attendance', `${averagePct.toFixed(1)}%`);
+
+  const badge = document.getElementById('kpi-att-badge');
+  if (badge) {
+    badge.textContent = bufferDiff >= 0 ? `+${bufferDiff.toFixed(1)}% Buffer` : `${bufferDiff.toFixed(1)}% Deficit`;
+    badge.className = `text-[11px] font-semibold px-2 py-0.5 rounded-full ${bufferDiff >= 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}`;
+  }
 }
 
-// =========================================================================
-// STRICT SINGLE-TAB VISIBILITY & OVERLAY CLEANUP
-// =========================================================================
-function closeAllOverlays() {
-  ['notif-dropdown', 'cert-modal', 'judge-demo-drawer'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.classList.add('hidden');
-  });
+export function closeAllOverlays() {
+  const notifDropdown = document.getElementById('notif-dropdown');
+  const notifBtn = document.getElementById('btn-notifications');
+  const certModal = document.getElementById('cert-modal');
+  const judgeDrawer = document.getElementById('judge-demo-drawer');
+  const judgeBtn = document.getElementById('btn-toggle-judge-drawer');
+
+  if (notifDropdown) notifDropdown.classList.add('hidden');
+  if (notifBtn) notifBtn.setAttribute('aria-expanded', 'false');
+  if (certModal) certModal.classList.add('hidden');
+  if (judgeDrawer) judgeDrawer.classList.add('hidden');
+  if (judgeBtn) judgeBtn.setAttribute('aria-expanded', 'false');
 }
 
-function switchTab(tabId, shouldScroll = true) {
-  const validTabs = ['tab1', 'tab2', 'tab3', 'tab4', 'tab5'];
-  const targetId = validTabs.includes(tabId) ? tabId : 'tab1';
-
-  // Close any open modals, drawers, or dropdowns on tab switch
+export function switchTab(tabId, shouldScroll = true) {
+  const targetId = VALID_TABS.includes(tabId) ? tabId : 'tab1';
   closeAllOverlays();
 
   appState.activeTab = targetId;
   saveState();
 
-  // Strictly hide every tab section first, then show ONLY the active tab
   document.querySelectorAll('.tab-section').forEach(section => {
-    section.classList.remove('active-tab');
-    section.classList.add('hidden');
-    section.setAttribute('aria-hidden', 'true');
+    const isTarget = section.id === targetId;
+    section.classList.toggle('active-tab', isTarget);
+    section.classList.toggle('hidden', !isTarget);
+    section.setAttribute('aria-hidden', String(!isTarget));
   });
-
-  const activeSection = document.getElementById(targetId);
-  if (activeSection) {
-    activeSection.classList.remove('hidden');
-    activeSection.classList.add('active-tab');
-    activeSection.setAttribute('aria-hidden', 'false');
-  }
 
   document.querySelectorAll('.nav-tab').forEach(btn => {
     const isTarget = btn.id === `nav-${targetId}`;
-    if (isTarget) {
-      btn.className = 'nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-indigo-600/25 text-indigo-200 border border-indigo-500/50 shadow-sm';
-      btn.setAttribute('aria-selected', 'true');
-    } else {
-      btn.className = 'nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent';
-      btn.setAttribute('aria-selected', 'false');
-    }
+    btn.className = isTarget
+      ? 'nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-indigo-600/25 text-indigo-200 border border-indigo-500/50 shadow-sm'
+      : 'nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800/60 border border-transparent';
+    btn.setAttribute('aria-selected', String(isTarget));
+    btn.setAttribute('tabindex', isTarget ? '0' : '-1');
   });
 
-  if (shouldScroll) {
+  if (shouldScroll && typeof window.scrollTo === 'function') {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  if (charts.radar) charts.radar.update();
-  if (charts.lab) charts.lab.update();
-  if (charts.offer) charts.offer.update();
-  if (window.lucide) lucide.createIcons();
+  syncChartForTab(targetId);
 }
 
-// =========================================================================
-// MULTI-PERSONA & MULTILINGUAL SWITCHERS
-// =========================================================================
-function applyPersonaBanner(persona) {
+export function applyPersonaBanner(persona) {
   document.querySelectorAll('.persona-btn').forEach(btn => {
-    btn.className = 'persona-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white';
+    const isActive = btn.id === `persona-${persona}`;
+    btn.setAttribute('aria-pressed', String(isActive));
+    btn.className = isActive
+      ? 'persona-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-indigo-600 text-white shadow'
+      : 'persona-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white';
   });
-  const activeBtn = document.getElementById(`persona-${persona}`);
-  if (activeBtn) activeBtn.className = 'persona-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-indigo-600 text-white shadow';
 
   const badge = document.getElementById('persona-context-badge');
   const title = document.getElementById('persona-banner-title');
   const desc = document.getElementById('persona-banner-desc');
   const banner = document.getElementById('persona-banner');
+  if (!badge || !title || !desc || !banner) return;
 
   if (persona === 'recruiter') {
     badge.textContent = 'Industry Recruiter';
@@ -144,63 +193,92 @@ function applyPersonaBanner(persona) {
     banner.className = 'p-3.5 rounded-2xl bg-gradient-to-r from-amber-950/70 via-obsidian-850 to-emerald-950/60 border border-amber-500/40 flex flex-wrap items-center justify-between gap-3';
   } else {
     badge.textContent = 'Student View';
-    title.textContent = 'Student Autonomous Workspace — Aarav Deshmukh (B.Tech CS \'26)';
+    title.textContent = "Student Autonomous Workspace — Aarav Deshmukh (B.Tech CS '26)";
     desc.textContent = 'Tracking real-time Tier-1 placement fit, 75% attendance safety margin, Eco-Lab passes, and verified R&D sprints.';
     banner.className = 'p-3.5 rounded-2xl bg-gradient-to-r from-indigo-950/80 via-obsidian-850 to-cyan-950/60 border border-indigo-500/30 flex flex-wrap items-center justify-between gap-3';
   }
 }
 
-function setPersona(persona) {
-  appState.persona = persona;
-  applyPersonaBanner(persona);
-  if (persona === 'recruiter') switchTab('tab4');
-  else if (persona === 'dean') switchTab('tab5');
+export function setPersona(persona) {
+  const validPersona = VALID_PERSONAS.includes(persona) ? persona : 'student';
+  appState.persona = validPersona;
+  applyPersonaBanner(validPersona);
+  if (validPersona === 'recruiter') switchTab('tab4');
+  else if (validPersona === 'dean') switchTab('tab5');
   else switchTab('tab1');
-  showToast(`Activated ${document.getElementById('persona-context-badge').textContent} mode.`, 'info');
+  const badge = document.getElementById('persona-context-badge');
+  showToast(`Activated ${badge ? badge.textContent : validPersona} mode.`, 'info');
 }
 
-function applyLanguageStrings(lang) {
+export function applyLanguageStrings(lang) {
   const t = I18N[lang] || I18N.en;
-  document.getElementById('ui-brand-subtitle').textContent = t.subtitle;
-  document.getElementById('nav-lbl-tab1').textContent = t.tab1;
-  document.getElementById('nav-lbl-tab2').textContent = t.tab2;
-  document.getElementById('nav-lbl-tab3').textContent = t.tab3;
-  document.getElementById('nav-lbl-tab4').textContent = t.tab4;
-  document.getElementById('nav-lbl-tab5').textContent = t.tab5;
-  document.getElementById('kpi-lbl-1').textContent = t.kpi1;
-  document.getElementById('kpi-lbl-2').textContent = t.kpi2;
-  document.getElementById('kpi-lbl-3').textContent = t.kpi3;
-  document.getElementById('kpi-lbl-4').textContent = t.kpi4;
-  document.getElementById('copilot-lang-badge').textContent = lang.toUpperCase();
+  const map = {
+    'ui-brand-subtitle': t.subtitle,
+    'nav-lbl-tab1': t.tab1,
+    'nav-lbl-tab2': t.tab2,
+    'nav-lbl-tab3': t.tab3,
+    'nav-lbl-tab4': t.tab4,
+    'nav-lbl-tab5': t.tab5,
+    'kpi-lbl-1': t.kpi1,
+    'kpi-lbl-2': t.kpi2,
+    'kpi-lbl-3': t.kpi3,
+    'kpi-lbl-4': t.kpi4,
+    'copilot-lang-badge': lang.toUpperCase()
+  };
+  for (const [id, text] of Object.entries(map)) {
+    const node = document.getElementById(id);
+    if (node) node.textContent = text;
+  }
 }
 
-function setLanguage(lang) {
-  appState.lang = lang;
-  applyLanguageStrings(lang);
+export function setLanguage(lang) {
+  const validLang = VALID_LANGS.includes(lang) ? lang : 'en';
+  appState.lang = validLang;
+  applyLanguageStrings(validLang);
   saveState();
   const langNames = { en: 'English', hi: 'हिंदी (Hindi)', mr: 'मराठी (Marathi)' };
-  showToast(`Interface & AI Copilot language switched to ${langNames[lang]}.`, 'success');
+  showToast(`Interface & AI Copilot language switched to ${langNames[validLang]}.`, 'success');
 }
 
-// =========================================================================
-// JUDGE DEMO MODE SPOTLIGHT & 1-CLICK SCENARIO TRIGGERS
-// =========================================================================
-function toggleJudgeDemoDrawer() {
-  document.getElementById('judge-demo-drawer').classList.toggle('hidden');
-  if (window.lucide) lucide.createIcons();
+export function toggleJudgeDemoDrawer(forceState) {
+  const drawer = document.getElementById('judge-demo-drawer');
+  const btn = document.getElementById('btn-toggle-judge-drawer');
+  if (!drawer) return;
+
+  const shouldOpen = typeof forceState === 'boolean' ? forceState : drawer.classList.contains('hidden');
+  drawer.classList.toggle('hidden', !shouldOpen);
+  if (btn) btn.setAttribute('aria-expanded', String(shouldOpen));
+
+  if (shouldOpen) {
+    const closeBtn = document.getElementById('btn-close-judge-drawer');
+    if (closeBtn && typeof closeBtn.focus === 'function') closeBtn.focus();
+  } else if (btn && typeof btn.focus === 'function') {
+    btn.focus();
+  }
 }
 
-function setPitchBeat(idx) {
-  document.getElementById('teleprompter-text').innerHTML = PITCH_BEATS[idx];
+export function setPitchBeat(idx) {
+  const beat = PITCH_BEATS[idx] || PITCH_BEATS[0];
+  const box = document.getElementById('teleprompter-text');
+  if (box) {
+    setChildren(
+      box,
+      document.createTextNode(beat.quote),
+      beat.brand ? el('strong', { textContent: beat.brand }) : null,
+      beat.rest ? document.createTextNode(beat.rest) : null
+    );
+  }
   [0, 1, 2].forEach(i => {
     const b = document.getElementById(`beat-btn-${i}`);
+    if (!b) return;
+    b.setAttribute('aria-pressed', String(i === idx));
     b.className = i === idx
       ? 'px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500 text-slate-950'
       : 'px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-300';
   });
 }
 
-function triggerPlacementSurge() {
+export function triggerPlacementSurge() {
   appState.student.cgpa = 9.2;
   appState.student.dsa = 95;
   appState.student.system = 91;
@@ -211,7 +289,7 @@ function triggerPlacementSurge() {
   showToast('DEMO TRIGGER: Placement Surge simulated! Readiness jumped to 94% across NVIDIA & Microsoft.', 'success');
 }
 
-function triggerGridPeakAlert() {
+export function triggerGridPeakAlert() {
   appState.campusZones[0].kw = 172;
   appState.campusZones[0].status = 'PEAK ALERT';
   renderCampusHeatmap();
@@ -219,56 +297,237 @@ function triggerGridPeakAlert() {
   showToast('DEMO TRIGGER: GPU Labs Peak Alert triggered! Click "Auto-Balance Grid Load" to stabilize.', 'error');
 }
 
-function triggerAlumniReferralDemo() {
+export function triggerAlumniReferralDemo() {
   switchTab('tab4');
   selectAlumniForPitch('al1');
   showToast('DEMO TRIGGER: Auto-matched with Rohan Kulkarni (NVIDIA) & generated referral pitch!', 'success');
 }
 
-function toggleNotifications() {
-  document.getElementById('notif-dropdown').classList.toggle('hidden');
+export function toggleNotifications(forceState) {
+  const dropdown = document.getElementById('notif-dropdown');
+  const btn = document.getElementById('btn-notifications');
+  if (!dropdown) return;
+  const shouldOpen = typeof forceState === 'boolean' ? forceState : dropdown.classList.contains('hidden');
+  dropdown.classList.toggle('hidden', !shouldOpen);
+  if (btn) btn.setAttribute('aria-expanded', String(shouldOpen));
 }
 
-function clearNotifications() {
-  document.getElementById('notif-badge').textContent = '0';
-  document.getElementById('notif-dropdown').classList.add('hidden');
+export function clearNotifications() {
+  const badge = document.getElementById('notif-badge');
+  if (badge) badge.textContent = '0';
+  toggleNotifications(false);
   showToast('All telemetry alerts marked as read.', 'success');
 }
 
-function showToast(msg, type = 'info') {
-  const container = document.getElementById('toast-container');
-  const el = document.createElement('div');
-  const styles = {
-    success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100',
-    error: 'bg-rose-950/95 border-rose-500/50 text-rose-100',
-    info: 'bg-obsidian-900/95 border-cyan-500/50 text-cyan-100'
+export function syncAllUI() {
+  const setVal = (id, val) => {
+    const node = document.getElementById(id);
+    if (node) node.value = String(val);
   };
-  el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-2xl text-xs font-medium transition-all transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
-  el.innerHTML = `<span class="w-2 h-2 rounded-full bg-current shrink-0"></span><span>${msg}</span>`;
-  container.appendChild(el);
-  requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
-  setTimeout(() => {
-    el.classList.add('opacity-0', 'translate-y-2');
-    setTimeout(() => el.remove(), 300);
-  }, 3400);
+
+  setVal('inp-cgpa', appState.student.cgpa);
+  setVal('inp-dsa', appState.student.dsa);
+  setVal('inp-system', appState.student.system);
+  setVal('inp-genai', appState.student.genai);
+  setVal('inp-cloud', appState.student.cloud);
+  setVal('ui-lang-select', appState.lang || 'en');
+  setVal('benchmark-selector', appState.selectedBenchmark || 'nvidia');
+
+  applyLanguageStrings(appState.lang || 'en');
+  applyPersonaBanner(appState.persona || 'student');
+  renderAnomalyTicker(switchTab);
+  renderShuttleRoutes();
+  renderCampusHeatmap();
+  renderAlumniGrid();
+  renderAttendanceCards({ onSync: syncAfterCourseOrChallenge });
+  updatePlacementSliders();
+  renderLabSlotsGrid();
+  renderBookingLedger(updateGlobalTelemetry);
+  renderChallenges({ onSync: syncAfterCourseOrChallenge });
+  renderHackathons();
+  renderTasks();
+  updateGlobalTelemetry();
+  switchTab(appState.activeTab || 'tab1', false);
 }
 
-function updateGlobalTelemetry() {
-  document.getElementById('kpi-eco-credits').textContent = `${appState.ecoCredits} pts`;
-  document.getElementById('kpi-co2-saved').textContent = `${appState.co2Saved} kg CO2`;
-  document.getElementById('kpi-bookings-count').textContent = appState.bookings.length;
-  document.getElementById('kpi-certs-count').textContent = appState.claimedCerts;
-  document.getElementById('kpi-sprints-matched').textContent = `${appState.challenges.length} Live`;
+export function resetAppState() {
+  resetState();
+  syncAllUI();
+  showToast('NexusAI restored to clean default state.', 'info');
+}
 
-  let attSum = 0, totSum = 0;
-  appState.courses.forEach(c => {
-    attSum += c.attended;
-    totSum += c.total;
+async function checkAiProxyHealth() {
+  const badge = document.getElementById('ai-proxy-status');
+  if (!badge || typeof fetch !== 'function') return;
+  try {
+    const res = await fetch('/api/health');
+    if (!res.ok) return;
+    const data = await res.json();
+    badge.textContent = data.aiMode === 'gemini-proxy'
+      ? 'Server Gemini Proxy Active'
+      : 'Offline Deterministic Mode';
+  } catch {
+    // Keep default status label
+  }
+}
+
+function bindEventListeners(signal) {
+  const on = (id, evt, handler) => {
+    const node = document.getElementById(id);
+    if (node) node.addEventListener(evt, handler, { signal });
+  };
+
+  // Judge Demo Mode drawer
+  on('btn-toggle-judge-drawer', 'click', () => toggleJudgeDemoDrawer());
+  on('btn-close-judge-drawer', 'click', () => toggleJudgeDemoDrawer(false));
+  on('btn-demo-placement', 'click', triggerPlacementSurge);
+  on('btn-demo-grid', 'click', triggerGridPeakAlert);
+  on('btn-demo-referral', 'click', triggerAlumniReferralDemo);
+  [0, 1, 2].forEach(idx => on(`beat-btn-${idx}`, 'click', () => setPitchBeat(idx)));
+
+  // Verifiable Certificate Modal
+  on('btn-close-cert-modal', 'click', closeCertModal);
+  on('btn-copy-cert-hash', 'click', copyCertHash);
+  on('btn-print-cert', 'click', () => window.print());
+
+  // Header Controls
+  on('persona-student', 'click', () => setPersona('student'));
+  on('persona-recruiter', 'click', () => setPersona('recruiter'));
+  on('persona-dean', 'click', () => setPersona('dean'));
+  on('ui-lang-select', 'change', (e) => setLanguage(e.target.value));
+  on('btn-notifications', 'click', () => toggleNotifications());
+  on('btn-clear-notifications', 'click', clearNotifications);
+  on('btn-reset-state', 'click', resetAppState);
+
+  // Tablist navigation + Arrow key accessibility
+  const tabButtons = Array.from(document.querySelectorAll('.nav-tab'));
+  tabButtons.forEach((btn, idx) => {
+    const tabId = btn.dataset.tab;
+    if (tabId) {
+      btn.addEventListener('click', () => switchTab(tabId), { signal });
+    }
+    btn.addEventListener('keydown', (e) => {
+      let nextIdx = null;
+      if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabButtons.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabButtons.length) % tabButtons.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = tabButtons.length - 1;
+
+      if (nextIdx !== null) {
+        e.preventDefault();
+        const nextBtn = tabButtons[nextIdx];
+        if (nextBtn?.dataset.tab) {
+          switchTab(nextBtn.dataset.tab);
+          nextBtn.focus();
+        }
+      }
+    }, { signal });
   });
-  const avg = totSum > 0 ? ((attSum / totSum) * 100) : 100.0;
-  const diff = (avg - 75.0).toFixed(1);
-  document.getElementById('kpi-attendance').textContent = `${avg.toFixed(1)}%`;
-  const badge = document.getElementById('kpi-att-badge');
-  badge.textContent = diff >= 0 ? `+${diff}% Buffer` : `${diff}% Deficit`;
-  badge.className = `text-[11px] font-semibold px-2 py-0.5 rounded-full ${diff >= 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}`;
+
+  // Tab 1
+  on('benchmark-selector', 'change', updateRadarBenchmark);
+  document.querySelectorAll('[data-nav-tab]').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.navTab), { signal });
+  });
+
+  // Tab 2
+  ['inp-cgpa', 'inp-dsa', 'inp-system', 'inp-genai', 'inp-cloud'].forEach(id => {
+    on(id, 'input', updatePlacementSliders);
+  });
+  on('btn-voice-mic', 'click', toggleVoiceAssistant);
+  on('preset-sprint', 'click', () => setCopilotPreset('sprint'));
+  on('preset-rubric', 'click', () => setCopilotPreset('rubric'));
+  on('btn-run-copilot', 'click', runGeminiCopilot);
+  on('btn-speak-copilot', 'click', speakCopilotOutput);
+  on('btn-copy-copilot', 'click', copyCopilotOutput);
+  on('btn-ats-analyze', 'click', runATSAndMockInterview);
+  on('btn-grade-mock', 'click', evaluateMockAnswer);
+  on('btn-code-review', 'click', runAICodeReviewer);
+  ['offA-ctc', 'offA-esop', 'offA-city', 'offB-ctc', 'offB-esop', 'offB-city'].forEach(id => {
+    const evt = id.endsWith('city') ? 'change' : 'input';
+    on(id, evt, calculateOfferComparison);
+  });
+
+  // Tab 3
+  on('lab-select', 'change', renderLabSlotsGrid);
+  on('lab-date', 'change', renderLabSlotsGrid);
+  on('btn-book-lab', 'click', () => bookLabSlot(updateGlobalTelemetry));
+  on('btn-optimize-grid', 'click', () => optimizeCampusGridLoad(updateGlobalTelemetry));
+  on('btn-reserve-shuttle', 'click', () => reserveShuttleSeat(updateGlobalTelemetry));
+  on('mess-att-slider', 'input', updateMessWastePredictor);
+  on('btn-commit-mess', 'click', () => commitMessBatchForecast(updateGlobalTelemetry));
+
+  // Tab 4
+  on('form-industry-challenge', 'submit', (e) => publishIndustryChallenge(e, { onSync: syncAfterCourseOrChallenge }));
+  on('alumni-company-filter', 'change', renderAlumniGrid);
+  on('btn-copy-pitch', 'click', copyReferralPitch);
+  on('btn-send-referral', 'click', sendAlumniReferralRequest);
+  on('btn-matchmaker', 'click', findIdealTeammates);
+
+  // Tab 5
+  on('form-attendance-course', 'submit', (e) => addAttendanceCourse(e, { onSync: syncAfterCourseOrChallenge }));
+  on('pomo-mode-25', 'click', () => setPomodoroMode(25));
+  on('pomo-mode-5', 'click', () => setPomodoroMode(5));
+  on('pomo-btn', 'click', togglePomodoro);
+  on('btn-pomo-reset', 'click', resetPomodoro);
+  on('form-add-task', 'submit', addTask);
+  document.querySelectorAll('[data-mood]').forEach(btn => {
+    btn.addEventListener('click', () => logMoodCheckin(btn.dataset.mood), { signal });
+  });
+  on('btn-breath-toggle', 'click', toggleBreathingExercise);
+  on('btn-generate-quiz', 'click', () => generateProfessorQuiz(true));
+  on('btn-grade-quiz', 'click', gradeProfessorQuiz);
+  on('roi-slider', 'input', updateROISimulator);
+
+  // Escape key closes open dialogs / drawers / notification menu
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const certModal = document.getElementById('cert-modal');
+    const judgeDrawer = document.getElementById('judge-demo-drawer');
+    const notifDropdown = document.getElementById('notif-dropdown');
+
+    if (certModal && !certModal.classList.contains('hidden')) {
+      closeCertModal();
+    } else if (judgeDrawer && !judgeDrawer.classList.contains('hidden')) {
+      toggleJudgeDemoDrawer(false);
+    } else if (notifDropdown && !notifDropdown.classList.contains('hidden')) {
+      toggleNotifications(false);
+      const bell = document.getElementById('btn-notifications');
+      if (bell && typeof bell.focus === 'function') bell.focus();
+    }
+  }, { signal });
+}
+
+export function initApp() {
+  cleanupRuntime();
+  const Controller = (typeof window !== 'undefined' && window.AbortController) || AbortController;
+  runtime.abortController = new Controller();
+
+  const labDate = document.getElementById('lab-date');
+  if (labDate) labDate.value = new Date().toISOString().split('T')[0];
+
+  initISTClock();
+  initCharts();
+  syncAllUI();
+  calculateOfferComparison();
+  updateMessWastePredictor();
+  updateROISimulator();
+  findIdealTeammates();
+  generateProfessorQuiz(false);
+  bindEventListeners(runtime.abortController.signal);
+  refreshIcons();
+  checkAiProxyHealth();
+}
+
+export function destroyApp() {
+  cleanupRuntime();
+}
+
+const isVitest = typeof process !== 'undefined' && Boolean(process.env?.VITEST);
+if (typeof document !== 'undefined' && !isVitest) {
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', initApp, { once: true });
+  } else {
+    initApp();
+  }
 }

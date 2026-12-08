@@ -3,6 +3,29 @@ body {
   color: #e2e8f0;
 }
 
+/* High-contrast accessible focus ring */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 2px;
+}
+
+.sr-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  background: #22d3ee;
+  color: #060913;
+  font-weight: 700;
+  border-radius: 0 0 0.75rem 0;
+}
+
+.sr-skip-link:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -87,6 +110,16 @@ input[type="range"] {
 
 .breath-circle {
   transition: transform 4s ease-in-out, box-shadow 4s ease-in-out, border-color 1s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-section.active-tab,
+  .champion-badge,
+  .mic-recording,
+  .breath-circle {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 @media print {
